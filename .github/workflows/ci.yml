@@ -226,7 +226,7 @@ jobs:
 
   preview-deploy:
     name: Deploy Preview
-    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork }}
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [lint-and-typecheck, unit-tests, component-tests, e2e-tests, build, smoke-dist]
