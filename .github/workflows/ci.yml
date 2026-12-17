@@ -107,7 +107,7 @@ jobs:
 
   e2e-tests:
     name: E2E Tests (${{ matrix.project }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       matrix:
@@ -186,7 +186,7 @@ jobs:
 
   smoke-dist:
     name: Production Build Smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [build]
     steps:
