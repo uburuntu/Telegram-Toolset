@@ -26,6 +26,7 @@ Thumbs.db
 coverage/
 playwright-report/
 playwright-report-dist/
+playwright/.auth/
 test-results/
 test-results-dist/
 
@@ -36,8 +37,8 @@ app_config.json
 
 # Environment
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # TypeScript cache
 *.tsbuildinfo

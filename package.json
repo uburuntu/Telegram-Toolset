@@ -26,6 +26,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:dist": "playwright test --config playwright.dist.config.ts",
+    "test:e2e:live": "npm run build && node scripts/check-live-session.mjs",
     "test:coverage": "npm run test:unit:coverage && npm run test:component:coverage",
     "check:i18n": "node scripts/check-i18n.js"
   },

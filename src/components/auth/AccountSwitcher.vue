@@ -136,6 +136,7 @@ watch(
     <button
       ref="trigger"
       data-testid="account-menu-trigger"
+      :data-user-session-state="accountsStore.activeAccount?.type === 'user' ? accountsStore.activeAccountSessionState : undefined"
       @click="toggleDropdown"
       :title="activeAccountNeedsLogin ? t('accounts.needsLogin') : undefined"
       :aria-label="displayName"

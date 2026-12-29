@@ -38,6 +38,27 @@ describe('AccountSwitcher', () => {
     )
   })
 
+  it('signals readiness only for an authenticated user session', async () => {
+    const accounts = useAccountsStore()
+    accounts.accounts = [account]
+    accounts.activeAccountId = account.id
+    const wrapper = mount(AccountSwitcher, { global: { plugins: [i18n] } })
+    const trigger = wrapper.get('[data-testid="account-menu-trigger"]')
+    const state = () => trigger.attributes('data-user-session-state')
+
+    expect(state()).toBe('unknown')
+    accounts.markAccountSessionReady(account.id)
+    await flushPromises()
+    expect(state()).toBe('ready')
+    accounts.markAccountNeedsLogin(account.id)
+    await flushPromises()
+    expect(state()).toBe('needs_login')
+    accounts.accounts = [{ ...account, type: 'bot' }]
+    await flushPromises()
+    expect(state()).toBeUndefined()
+    wrapper.unmount()
+  })
+
   it('shows the active profile photo in the trigger and account list', async () => {
     const accounts = useAccountsStore()
     accounts.accounts = [account]
