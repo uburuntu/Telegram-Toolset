@@ -10,6 +10,7 @@ const gateway = createTelegramGateway(telegramService)
 export const telegramGateway = gateway
 export const telegramAuthGateway = gateway.auth
 export const telegramDialogsGateway = gateway.dialogs
+export const telegramSubscriptionsGateway = gateway.subscriptions
 export const telegramAdminLogGateway = gateway.adminLog
 export const telegramEntityGateway = gateway.entities
 export const telegramMediaGateway = gateway.media

@@ -170,6 +170,8 @@ function createLegacyServiceMock(
     importSession: vi.fn().mockReturnValue(true),
     hasStoredCredentials: vi.fn().mockReturnValue(true),
     getDialogs: vi.fn().mockResolvedValue([chatInfo]),
+    getSubscribedChannels: vi.fn().mockResolvedValue([]),
+    unsubscribeChannel: vi.fn().mockResolvedValue('delivered'),
     canExportFromChat: vi.fn().mockResolvedValue(true),
     validateChatForExport: vi.fn().mockResolvedValue(validationResult),
     iterDeletedMessages: vi.fn(deletedMessageStream()),
@@ -227,6 +229,7 @@ describe('createTelegramGateway', () => {
     expect(Object.isFrozen(gateway)).toBe(true)
     expect(Object.isFrozen(gateway.auth)).toBe(true)
     expect(Object.isFrozen(gateway.dialogs)).toBe(true)
+    expect(Object.isFrozen(gateway.subscriptions)).toBe(true)
     expect(Object.isFrozen(gateway.adminLog)).toBe(true)
     expect(Object.isFrozen(gateway.entities)).toBe(true)
     expect(Object.isFrozen(gateway.media)).toBe(true)
@@ -345,6 +348,22 @@ describe('createTelegramGateway', () => {
     expect(hasStoredCredentials).toBe(true)
     expect(authenticatedUser).toEqual(userInfo)
     expect(botUser).toEqual(botInfo)
+  })
+
+  it('forwards subscription requests and the live cancellation guard unchanged', async () => {
+    const service = createLegacyServiceMock()
+    const { subscriptions } = createTelegramGateway(service)
+    const channel = {
+      ...chatInfo,
+      type: 'channel' as const,
+      peerRef: { kind: 'channel' as const, rawId: String(chatInfo.id), accessHash: '42' },
+    }
+    const { signal } = new AbortController()
+    const guard = () => !signal.aborted
+    await subscriptions.getSubscribedChannels(signal)
+    await expect(subscriptions.unsubscribeChannel(channel, guard)).resolves.toBe('delivered')
+    expect(service.getSubscribedChannels).toHaveBeenCalledWith(signal)
+    expect(service.unsubscribeChannel).toHaveBeenCalledWith(channel, guard)
   })
 
   it('forwards discovery, export, entity, and media domains', async () => {

@@ -1,11 +1,13 @@
 import type {
   AdminLogIterOptions,
+  ChannelSubscription,
   ChatHistoryOptions,
   ChatInfo,
   ChatMessage,
   ChatValidationResult,
   ConnectionState,
   DeletedMessage,
+  DeliveryOutcome,
   OwnMessageSearchOptions,
   OwnMessageSearchPage,
   PeerRef,
@@ -93,6 +95,14 @@ export interface TelegramDialogsGateway {
   getDialogs(limit?: number): Promise<ChatInfo[]>
 }
 
+export interface TelegramSubscriptionsGateway {
+  getSubscribedChannels(signal: AbortSignal): Promise<ChannelSubscription[]>
+  unsubscribeChannel(
+    channel: ChannelSubscription,
+    canProceed: () => boolean,
+  ): Promise<Exclude<DeliveryOutcome, 'abandoned'>>
+}
+
 export interface TelegramAdminLogGateway {
   canExportFromChat(chatId: bigint): Promise<boolean>
   validateChatForExport(chatId: bigint): Promise<ChatValidationResult>
@@ -151,6 +161,7 @@ export interface TelegramHistoryGateway {
 export interface TelegramGateway {
   readonly auth: TelegramAuthSessionGateway
   readonly dialogs: TelegramDialogsGateway
+  readonly subscriptions: TelegramSubscriptionsGateway
   readonly adminLog: TelegramAdminLogGateway
   readonly entities: TelegramEntitiesGateway
   readonly media: TelegramMediaGateway
