@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/social-preview.png" alt="Telegram Toolset - useful Telegram tools, all in one place" width="1280" />
+  <img src="./public/social-preview.png" alt="Telegram Toolset — Manage messages, channels, and backups in one place." width="1280" />
 </p>
 
 # Telegram Toolset
@@ -46,8 +46,9 @@ built-in features. Telegram Toolset gives those useful extras one home.
 
 ## Use It
 
-Open [telegram-toolset.rmbk.me](https://telegram-toolset.rmbk.me/), connect an account, and choose a
-tool. Nothing needs to be installed.
+Open [telegram-toolset.rmbk.me](https://telegram-toolset.rmbk.me/) and choose a tool. You can browse
+before connecting an account. Press `/` to search, then Enter to open a single match. Star tools to
+find them under Favorites. This browser remembers your favorites, layout, and theme.
 
 User-account tools require an API ID and hash from [my.telegram.org](https://my.telegram.org).
 Bot tools require a token from [@BotFather](https://t.me/BotFather).
@@ -107,12 +108,21 @@ npm run test:e2e:dist
 
 ## Technical Overview
 
+[mtcute](https://github.com/mtcute/mtcute) handles MTProto for user accounts. Its in-memory
+client lets Toolset keep a single encrypted session store and load Telegram code only when a
+visitor connects or has a saved account. Bot accounts use the Bot API.
+
+[Telegram Web A](https://github.com/Ajaxy/telegram-tt) and [Web K](https://github.com/morethanwords/tweb)
+are helpful references for sign-in and chat navigation. Both are complete GPLv3 messaging apps.
+Keeping the MIT-licensed SDK behind a typed gateway lets this project take protocol updates without
+maintaining a fork of a messenger or adopting its account and message caches.
+
 ```text
 Vue workspace
   |-- typed Telegram gateway -- mtcute / MTProto for user accounts
   |-- Bot API client ---------- getMe for bot accounts
   |-- account-affine jobs ----- cancellation, progress, and outcome fencing
-  `-- encrypted local storage - sessions, exports, backups, and ownership metadata
+  `-- browser storage --------- encrypted credentials and sessions, exports, and backups
 ```
 
 | Path | Responsibility |

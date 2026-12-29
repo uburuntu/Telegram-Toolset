@@ -11,7 +11,7 @@ const sourcePath = resolve(rootDirectory, 'assets/brand/logo-source.png')
 
 const outputs = [
   { path: resolve(rootDirectory, 'public/logo.png'), size: 768, padding: 54 },
-  { path: resolve(rootDirectory, 'public/favicon.png'), size: 256, padding: 16 },
+  { path: resolve(rootDirectory, 'public/favicon.png'), size: 256, padding: 4 },
   { path: resolve(rootDirectory, 'public/apple-touch-icon.png'), size: 180, padding: 12 },
 ]
 

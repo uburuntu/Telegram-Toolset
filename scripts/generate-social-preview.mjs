@@ -13,6 +13,9 @@ const outputPath = resolve(rootDirectory, 'public/social-preview.png')
 const logo = await readFile(logoPath)
 const logoDataUrl = `data:image/png;base64,${logo.toString('base64')}`
 
+const flight = await readFile(resolve(rootDirectory, 'src/views/flight.svg'))
+const flightDataUrl = `data:image/svg+xml;base64,${flight.toString('base64')}`
+
 const html = String.raw`<!doctype html>
 <html lang="en">
   <head>
@@ -22,67 +25,28 @@ const html = String.raw`<!doctype html>
       html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; }
       body {
         font-family: Arial, Helvetica, sans-serif;
-        color: #111827;
-        background: #f8fafc;
+        color: #122a4e;
+        background: #e7f2ff;
       }
-      main {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 390px;
-        align-items: center;
-        width: 1280px;
-        height: 640px;
-        padding: 68px 82px;
-      }
-      .eyebrow {
-        margin: 0 0 22px;
-        color: #2563eb;
-        font-size: 18px;
-        font-weight: 700;
-        text-transform: uppercase;
-      }
-      h1 {
+      main { padding: 88px 0 0 96px; }
+      .flight { position: absolute; right: 0; bottom: 0; width: 880px; z-index: -1; }
+      .mark { width: 166px; height: 166px; margin-left: -13px; }
+      h1 { margin: 24px 0 16px; font-size: 84px; letter-spacing: -3px; }
+      p {
+        max-width: 540px;
+        font-size: 33px;
+        line-height: 1.35;
+        color: #34537a;
         margin: 0;
-        font-size: 78px;
-        line-height: 1;
       }
-      .promise {
-        max-width: 710px;
-        margin: 28px 0 34px;
-        color: #475569;
-        font-size: 30px;
-        line-height: 1.28;
-      }
-      .points {
-        display: flex;
-        align-items: center;
-        gap: 28px;
-        color: #334155;
-        font-size: 17px;
-        font-weight: 700;
-      }
-      .mark {
-        display: grid;
-        place-items: center;
-        justify-self: end;
-        width: 360px;
-        height: 360px;
-      }
-      .mark img { width: 340px; height: 340px; object-fit: contain; }
     </style>
   </head>
   <body>
     <main>
-      <section>
-        <p class="eyebrow">Open source Telegram workspace</p>
-        <h1>Telegram Toolset</h1>
-        <p class="promise">Useful Telegram tools, all in one place.</p>
-        <div class="points">
-          <span>One login</span>
-          <span>Growing toolbox</span>
-          <span>Runs in your browser</span>
-        </div>
-      </section>
-      <div class="mark"><img src="${logoDataUrl}" alt="" /></div>
+      <img class="flight" src="${flightDataUrl}" alt="" />
+      <img class="mark" src="${logoDataUrl}" alt="" />
+      <h1>Telegram Toolset</h1>
+      <p>Manage messages, channels, and backups in one place.</p>
     </main>
   </body>
 </html>`

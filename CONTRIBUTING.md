@@ -32,20 +32,21 @@ Add one entry to `src/modules/index.ts`:
 ```ts
 {
   id: 'example-tool',
-  name: 'Example Tool',
-  description: 'Do one Telegram job clearly',
-  icon: 'example',
+  messages: 'exampleTool',
+  icon: Wrench,
+  iconClass: 'bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
   accountType: 'user',
   route: {
     path: '/example',
     name: 'example-tool',
     component: () => import('./example/ExampleView.vue'),
-    meta: { requiresAuth: true, accountType: 'user' },
   },
 }
 ```
 
-The registry controls product navigation and route auth. Do not add a second source of module truth.
+Import `Wrench` from `@lucide/vue`. Add `modules.exampleTool.name` and `modules.exampleTool.description`
+to each locale. The catalog uses both fields for search. The registry derives route access from
+`accountType` and shares the icon with the tool header. Keep the ID stable so saved favorites work.
 
 ### 2. Reuse platform capabilities
 
@@ -110,16 +111,12 @@ passes.
 
 ## Public Assets
 
-The primary brand mark is `public/logo.png`; the small monochrome variant is
-`public/favicon.png`. Keep both square, transparent PNGs and verify the favicon at its actual small
-display size.
+Run `npm run brand:generate` to create the logo, favicon, touch icon, and social preview from
+`assets/brand/logo-source.png`. Check the transparent favicon at 16 and 32 pixels on light and dark
+backgrounds.
 
-The README and website share the generated 1280×640 social image at `public/social-preview.png`.
-Change its deterministic HTML/CSS source in `scripts/generate-social-preview.mjs`, then regenerate it:
-
-```bash
-npm run social:generate
-```
+The README and website share the 2560×1280 image at `public/social-preview.png`. To update only the
+layout or copy, edit `scripts/generate-social-preview.mjs` and run `npm run social:generate`.
 
 Do not hand-edit the PNG. Keep it below GitHub's social-preview upload limit and verify the rendered
 image at its original dimensions before committing it.

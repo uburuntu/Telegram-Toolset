@@ -28,7 +28,7 @@ This repository is no longer treated as a single-purpose deleted-messages utilit
   desktop releases.
 - `AGENTS.md` is the single agent-facing guide for repo rules, architecture notes, product direction, and the staged productionization order.
 - If docs and current code disagree, treat the codebase as the source of current behavior and this guide as the source of target direction.
-- `public/logo.png` is the primary brand mark and `public/favicon.png` is its small monochrome
+- `public/logo.png` is the primary brand mark and `public/favicon.png` is the small color
   variant. `public/social-preview.png` is generated from the primary mark by
   `scripts/generate-social-preview.mjs`; edit the source and run `npm run social:generate` rather
   than hand-editing the social image.
