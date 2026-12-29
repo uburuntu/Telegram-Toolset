@@ -43,9 +43,7 @@ export interface ActivateRequest {
  * missing) — mutation cancellation still runs so a swap-in-progress is quiesced.
  */
 export type DesiredSession =
-  | { kind: 'hold' }
-  | { kind: 'teardown' }
-  | { kind: 'activate'; request: ActivateRequest }
+  { kind: 'hold' } | { kind: 'teardown' } | { kind: 'activate'; request: ActivateRequest }
 
 /** Low-level session operations. Wraps the mtcute singleton in production; faked in tests. */
 export interface SessionBackend {

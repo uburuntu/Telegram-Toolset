@@ -77,10 +77,10 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the detailed checklist and exampl
 
 ## Run Locally
 
-Requirements: Node.js `22.14+` (Node 22) and the Corepack-pinned npm version in `package.json`.
+Requirements: Node.js `22.22.2+` (Node 22) and the Corepack-pinned npm version in `package.json`.
 
 ```bash
-corepack enable
+corepack enable npm
 npm ci
 npm run dev
 ```

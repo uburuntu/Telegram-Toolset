@@ -54,13 +54,7 @@ const passwordErrorId = 'login-modal-password-error'
 const botTokenErrorId = 'login-modal-bot-error'
 
 type LoginStep =
-  | 'credentials-choice'
-  | 'credentials'
-  | 'phone'
-  | 'code'
-  | 'password'
-  | 'token'
-  | 'success'
+  'credentials-choice' | 'credentials' | 'phone' | 'code' | 'password' | 'token' | 'success'
 type RecoverableAuthStage = 'code' | 'password'
 
 // State - initialize step based on required type and existing credentials
@@ -168,10 +162,9 @@ const currentErrorId = computed(() => {
 watch(activeTab, () => {
   resetForm()
 })
-watch([activeTab, step], () => {
-  void nextTick(() => {
-    focusPrimaryControl()
-  })
+watch([activeTab, step], async () => {
+  await nextTick()
+  focusPrimaryControl()
 })
 
 function resetForm(): void {
@@ -560,12 +553,11 @@ function clearSuccessCloseTimer(): void {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   previousFocusedElement =
     document.activeElement instanceof HTMLElement ? document.activeElement : null
-  void nextTick(() => {
-    focusPrimaryControl()
-  })
+  await nextTick()
+  focusPrimaryControl()
 })
 
 onUnmounted(() => {

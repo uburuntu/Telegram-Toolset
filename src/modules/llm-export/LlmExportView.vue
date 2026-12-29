@@ -387,7 +387,7 @@ async function handleExportDelete(exportId: string) {
 
 async function handleExportClaim(exportId: string) {
   const activeAccount = accountsStore.activeAccount
-  if (!activeAccount || activeAccount.type !== 'user') {
+  if (activeAccount?.type !== 'user') {
     return
   }
 
@@ -402,7 +402,7 @@ async function handleExportClaim(exportId: string) {
 
 async function handleExportReconcile(exportId: string) {
   const activeAccount = accountsStore.activeAccount
-  if (!activeAccount || activeAccount.type !== 'user') {
+  if (activeAccount?.type !== 'user') {
     return
   }
 

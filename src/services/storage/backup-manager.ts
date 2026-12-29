@@ -74,7 +74,7 @@ class BackupManager {
    * mutation.
    */
   async listBackupsForAccount(account: SavedAccount | null): Promise<Backup[]> {
-    if (!account || account.type !== 'user') {
+    if (account?.type !== 'user') {
       return []
     }
 

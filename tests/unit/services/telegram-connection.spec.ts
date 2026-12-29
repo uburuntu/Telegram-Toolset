@@ -356,6 +356,32 @@ describe('TelegramService connection state', () => {
     expect(security?.currentSession).not.toHaveProperty('ip')
   })
 
+  it('preserves reply links and quotes while keeping escaped user markup literal', async () => {
+    installActiveUserAccount()
+    service.client = { isConnected: true }
+    service.entityCache.set('99', groupPeer)
+    const html = [
+      '🙌 <a href="https://t.me/c/123/456">Reply</a>',
+      '<pre>❝ x &lt; y ❞</pre>',
+      '&lt;b&gt;A &amp; B&lt;/b&gt;',
+    ].join('\n')
+
+    await service.sendMessage(99n, html, 'html')
+
+    expect(mtcuteMethods.sendText).toHaveBeenCalledWith(
+      service.client,
+      groupPeer,
+      {
+        text: '🙌 Reply\n❝ x < y ❞\n<b>A & B</b>',
+        entities: [
+          { _: 'messageEntityTextUrl', offset: 3, length: 5, url: 'https://t.me/c/123/456' },
+          { _: 'messageEntityPre', offset: 9, length: 9, language: '' },
+        ],
+      },
+      { silent: true },
+    )
+  })
+
   it('searches only the active user messages with a resumable cursor', async () => {
     installActiveUserAccount()
     service.client = { isConnected: true }
