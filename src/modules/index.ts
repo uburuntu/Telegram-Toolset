@@ -64,6 +64,19 @@ export const modules: ToolModule[] = [
     },
   },
   {
+    id: 'subscriptions',
+    name: 'Channel Subscriptions',
+    description: 'Find channels and unsubscribe from one or several at once',
+    icon: 'channel',
+    accountType: 'user',
+    route: {
+      path: '/subscriptions',
+      name: 'subscriptions',
+      component: () => import('./subscriptions/SubscriptionsView.vue'),
+      meta: { requiresAuth: true, accountType: 'user' },
+    },
+  },
+  {
     id: 'delete-trace',
     name: 'Delete My Messages',
     description: 'Find and remove messages you sent in selected chats',

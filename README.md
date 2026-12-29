@@ -40,6 +40,7 @@ built-in features. Telegram Toolset gives those useful extras one home.
 | **Backups** | Browse and manage exports stored in this browser | User |
 | **Resend Messages** | Re-send an export with formatting and batching controls | User |
 | **Scheduled Messages** | Find and manage scheduled messages across chats | User |
+| **Channel Subscriptions** | Search joined channels, review the selection and unsubscribe individually or in bulk | User |
 | **Delete My Messages** | Find your messages, review them, then delete the selected results | User |
 | **LLM Context Export** | Export chat history as Markdown, JSON, or plain text for other tools | User |
 
@@ -58,6 +59,11 @@ Bot tools require a token from [@BotFather](https://t.me/BotFather).
 > [!NOTE]
 > User accounts saved before the mtcute migration may need one fresh sign-in. Existing local
 > backups and exports are not affected.
+
+**Channel Subscriptions** includes archived channels and excludes groups and channels you own.
+Check the account and channel IDs before you confirm. Leaving a private channel can require a new
+invitation to rejoin. Cancellation stops further requests once the current one finishes. If Telegram
+doesn't confirm a request, refresh your subscriptions to verify the result before trying again.
 
 <a id="adding-a-new-module"></a>
 

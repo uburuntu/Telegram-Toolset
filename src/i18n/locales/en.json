@@ -333,6 +333,10 @@
       "name": "Scheduled Messages",
       "description": "Manage your scheduled messages"
     },
+    "subscriptions": {
+      "name": "Channel Subscriptions",
+      "description": "Find channels and unsubscribe from one or several at once"
+    },
     "deleteTrace": {
       "name": "Delete My Messages",
       "description": "Find and remove messages you sent in selected chats"
@@ -597,6 +601,34 @@
     "failedMessage": "{count} message(s) failed to send",
     "backToHome": "Back to Home",
     "resendAnother": "Resend Another"
+  },
+  "subscriptions": {
+    "description": "Select channels to leave, including archived channels. Groups and channels you own are excluded.",
+    "search": "Search subscribed channels",
+    "empty": "No eligible channel subscriptions found.",
+    "refresh": "Refresh channels",
+    "loadError": "Could not load your subscriptions. Check your connection and try again.",
+    "review": "Review selection ({count})",
+    "reviewTitle": "Review channels before leaving",
+    "reviewAccount": "You are about to unsubscribe as {account}.",
+    "private": "Private",
+    "warning": "You will stop receiving posts. You may lose access to private channels and need a new invitation to rejoin.",
+    "acknowledge": "I want to leave every channel listed above.",
+    "unsubscribe": "Unsubscribe ({count})",
+    "job": "Unsubscribe from {channel}",
+    "jobMultiple": "Unsubscribe from {channel} and {count} more",
+    "progress": "Processed {current} of {total} channels",
+    "cancelling": "Stopping after the current request…",
+    "results": "Subscription results",
+    "summary": "Unsubscribed from {count} of {total} channels.",
+    "uncertain": "Telegram did not confirm some requests. Refresh your subscriptions before trying again.",
+    "sessionChanged": "Your account or session changed. Refresh your channels and review the selection again.",
+    "outcome": {
+      "delivered": "Unsubscribed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "delivery_uncertain": "Check in Telegram"
+    }
   },
   "scheduled": {
     "title": "Scheduled Messages",

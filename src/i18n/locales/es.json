@@ -333,6 +333,10 @@
       "name": "Mensajes Programados",
       "description": "Gestionar sus mensajes programados"
     },
+    "subscriptions": {
+      "name": "Suscripciones a canales",
+      "description": "Busque canales y cancele una o varias suscripciones a la vez"
+    },
     "deleteTrace": {
       "name": "Eliminar mis mensajes",
       "description": "Busca y elimina los mensajes que enviaste en los chats seleccionados"
@@ -597,6 +601,34 @@
     "backToHome": "Volver al Inicio",
     "resendAnother": "Reenviar Otro",
     "chooseContent": "Elija al menos un tipo de contenido para enviar."
+  },
+  "subscriptions": {
+    "description": "Seleccione los canales que desea abandonar. Se incluyen los archivados. Los grupos y los canales de su propiedad están ocultos.",
+    "search": "Buscar en sus suscripciones",
+    "empty": "No hay canales que pueda abandonar.",
+    "refresh": "Actualizar canales",
+    "loadError": "No se pudieron cargar las suscripciones. Compruebe su conexión e inténtelo de nuevo.",
+    "review": "Revisar selección ({count})",
+    "reviewTitle": "Revise los canales antes de salir",
+    "reviewAccount": "Va a cancelar las suscripciones de la cuenta {account}.",
+    "private": "Privado",
+    "warning": "Dejará de recibir publicaciones. Es posible que pierda el acceso a los canales privados y necesite una nueva invitación para volver.",
+    "acknowledge": "Quiero salir de todos los canales de la lista.",
+    "unsubscribe": "Cancelar suscripciones ({count})",
+    "job": "Salir de {channel}",
+    "jobMultiple": "Salir de {channel} y de {count} más",
+    "progress": "Se han procesado {current} de {total} canales",
+    "cancelling": "La operación se detendrá al terminar la solicitud actual…",
+    "results": "Resultado de la cancelación",
+    "summary": "Ha salido de {count} de {total} canales.",
+    "uncertain": "Telegram no confirmó algunas solicitudes. Actualice sus suscripciones antes de volver a intentarlo.",
+    "sessionChanged": "Ha cambiado la cuenta o la sesión. Actualice los canales y revise la selección.",
+    "outcome": {
+      "delivered": "Suscripción cancelada",
+      "failed": "Error al salir",
+      "skipped": "Omitido",
+      "delivery_uncertain": "Comprobar en Telegram"
+    }
   },
   "scheduled": {
     "title": "Mensajes Programados",

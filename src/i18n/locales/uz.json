@@ -333,6 +333,10 @@
       "name": "Rejalashtirilgan xabarlar",
       "description": "Rejalashtirilgan xabarlarni boshqarish"
     },
+    "subscriptions": {
+      "name": "Kanal obunalari",
+      "description": "Kanallarni toping va bir yoki bir nechta kanal obunasini birdaniga bekor qiling"
+    },
     "deleteTrace": {
       "name": "Xabarlarimni o'chirish",
       "description": "Tanlangan chatlarda yuborgan xabarlaringizni toping va o'chiring"
@@ -597,6 +601,34 @@
     "backToHome": "Bosh sahifaga qaytish",
     "resendAnother": "Boshqasini qayta yuborish",
     "chooseContent": "Yuborish uchun kamida bitta tarkib turini tanlang."
+  },
+  "subscriptions": {
+    "description": "Chiqmoqchi bo‘lgan kanallaringizni, jumladan arxivlangan kanallarni tanlang. Guruhlar va o‘zingizga tegishli kanallar ko‘rsatilmaydi.",
+    "search": "Obuna bo‘lgan kanallaringizdan qidiring",
+    "empty": "Obunasini bekor qilish mumkin bo‘lgan kanallar topilmadi.",
+    "refresh": "Kanallarni yangilash",
+    "loadError": "Obunalarni yuklab bo‘lmadi. Internet aloqasini tekshiring va qayta urinib ko‘ring.",
+    "review": "Tanlovni tekshirish ({count})",
+    "reviewTitle": "Chiqishdan oldin kanallarni tekshiring",
+    "reviewAccount": "Obunalarni {account} hisobi orqali bekor qilmoqchisiz.",
+    "private": "Yopiq",
+    "warning": "Endi sizga yangi postlar kelmaydi. Yopiq kanallarga kirish imkonini yo‘qotishingiz va qayta qo‘shilish uchun yangi taklifnoma kerak bo‘lishi mumkin.",
+    "acknowledge": "Yuqoridagi barcha kanallardan chiqmoqchiman.",
+    "unsubscribe": "Obunani bekor qilish ({count})",
+    "job": "{channel} kanaliga obunani bekor qilish",
+    "jobMultiple": "{channel} va yana {count} ta kanalga obunani bekor qilish",
+    "progress": "{total} ta kanaldan {current} tasi ko‘rib chiqildi",
+    "cancelling": "Joriy so‘rovdan so‘ng to‘xtatiladi…",
+    "results": "Obunani bekor qilish natijalari",
+    "summary": "{total} ta kanaldan {count} tasiga obuna bekor qilindi.",
+    "uncertain": "Telegram ayrim so‘rovlarni tasdiqlamadi. Qayta urinishdan oldin obunalarni yangilang.",
+    "sessionChanged": "Hisob yoki seans o‘zgardi. Kanallarni yangilang va tanlovni qayta tekshiring.",
+    "outcome": {
+      "delivered": "Obuna bekor qilindi",
+      "failed": "Amal bajarilmadi",
+      "skipped": "O‘tkazib yuborildi",
+      "delivery_uncertain": "Telegramda tekshiring"
+    }
   },
   "scheduled": {
     "title": "Rejalashtirilgan xabarlar",
