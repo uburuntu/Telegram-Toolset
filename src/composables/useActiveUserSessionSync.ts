@@ -19,7 +19,7 @@ export function useActiveUserSessionSync(showLoginModal: ComputedRef<boolean>): 
     }
 
     const account = accountsStore.activeAccount
-    if (!account || account.type !== 'user') {
+    if (account?.type !== 'user') {
       return { kind: 'teardown' }
     }
 

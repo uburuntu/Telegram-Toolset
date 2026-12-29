@@ -17,8 +17,8 @@ const budgets = {
     gzipBytes: 400_000,
   },
   totalJs: {
-    // mtcute's generated TL schema compresses heavily; keep the network-facing gzip cap unchanged.
-    rawBytes: 1_775_000,
+    // mtcute 0.32 adds about 69 kB of minified TL schema. Keep the gzip cap unchanged.
+    rawBytes: 1_850_000,
     gzipBytes: 525_000,
   },
   totalCss: {

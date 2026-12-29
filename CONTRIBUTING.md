@@ -15,7 +15,7 @@ platform concerns.
 ## Development Setup
 
 ```bash
-corepack enable
+corepack enable npm
 npm ci
 npm run dev
 ```

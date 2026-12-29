@@ -312,7 +312,7 @@ export const useAccountsStore = defineStore('accounts', () => {
   }
 
   const activeAccountSessionState = computed(() => {
-    if (!activeAccount.value || activeAccount.value.type !== 'user') {
+    if (activeAccount.value?.type !== 'user') {
       return 'ready' as const
     }
 
@@ -322,7 +322,7 @@ export const useAccountsStore = defineStore('accounts', () => {
   const activeAccountNeedsLogin = computed(() => activeAccountSessionState.value === 'needs_login')
   const activeAccountSessionIssue = computed(() => {
     const account = activeAccount.value
-    if (!account || account.type !== 'user') {
+    if (account?.type !== 'user') {
       return undefined
     }
 

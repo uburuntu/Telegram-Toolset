@@ -58,7 +58,7 @@ function isChatExportVisibleToAccount(
   chatExport: ChatExport,
   account: SavedAccount | null,
 ): boolean {
-  if (!account || account.type !== 'user') {
+  if (account?.type !== 'user') {
     return false
   }
 
@@ -149,7 +149,7 @@ export async function listChatExports(): Promise<ChatExport[]> {
 export async function listChatExportsForAccount(
   account: SavedAccount | null,
 ): Promise<ChatExport[]> {
-  if (!account || account.type !== 'user') {
+  if (account?.type !== 'user') {
     return []
   }
 

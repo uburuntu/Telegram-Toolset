@@ -78,11 +78,7 @@ export interface JobRecord {
  * send that must be reconciled explicitly rather than blindly retried.
  */
 export type DeliveryOutcome =
-  | 'delivered'
-  | 'failed'
-  | 'skipped'
-  | 'delivery_uncertain'
-  | 'abandoned'
+  'delivered' | 'failed' | 'skipped' | 'delivery_uncertain' | 'abandoned'
 
 /** Result of acting on a single peer within a destructive multi-peer job. */
 export interface PeerOutcome {

@@ -84,7 +84,7 @@ export const useJobsStore = defineStore('jobs', () => {
 
   function updateProgress(operationId: string, progress: JobProgress): void {
     const job = getJob(operationId)
-    if (!job || job.status !== 'running') {
+    if (job?.status !== 'running') {
       return
     }
     job.progress = progress

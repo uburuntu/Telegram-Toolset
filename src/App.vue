@@ -41,7 +41,7 @@ const sessionRecoveryLabel = computed(
 
 function openReloginModal(): void {
   const activeAccount = accountsStore.activeAccount
-  if (!activeAccount || activeAccount.type !== 'user') {
+  if (activeAccount?.type !== 'user') {
     return
   }
 

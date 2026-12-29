@@ -7,7 +7,6 @@
  * metadata loss.
  */
 export type TelegramPrincipal =
-  | { kind: 'user'; telegramUserId: string }
-  | { kind: 'bot'; telegramUserId: string }
+  { kind: 'user'; telegramUserId: string } | { kind: 'bot'; telegramUserId: string }
 
 export type TelegramPrincipalKind = TelegramPrincipal['kind']

@@ -641,7 +641,7 @@ export class TelegramService {
       const accountsStore = useAccountsStore()
       const targetAccountId = accountId ?? accountsStore.activeAccount?.id
       const target = accountsStore.accounts.find((account) => account.id === targetAccountId)
-      if (!target || target.type !== 'user') return
+      if (target?.type !== 'user') return
 
       if (state === 'ready') accountsStore.markAccountSessionReady(target.id)
       else accountsStore.markAccountNeedsLogin(target.id, issue)
@@ -666,7 +666,7 @@ export class TelegramService {
       const accountsStore = useAccountsStore()
       const targetAccountId = accountId ?? accountsStore.activeAccount?.id
       const target = accountsStore.accounts.find((account) => account.id === targetAccountId)
-      if (!target || target.type !== 'user' || target.sessionString === this.sessionString) return
+      if (target?.type !== 'user' || target.sessionString === this.sessionString) return
 
       await accountsStore.updateAccount(target.id, { sessionString: this.sessionString })
       accountsStore.markAccountSessionReady(target.id)

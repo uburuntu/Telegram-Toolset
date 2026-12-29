@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config'
 
-import { sharedVitestConfig } from './vitest.config.shared'
+import { sharedVitestConfig } from './vitest.config.shared.ts'
 
 export default mergeConfig(
   sharedVitestConfig,

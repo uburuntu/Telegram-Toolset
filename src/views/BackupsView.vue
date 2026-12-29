@@ -117,7 +117,7 @@ async function handleDelete(id: string) {
 
 async function handleClaim(id: string) {
   const activeAccount = accountsStore.activeAccount
-  if (!activeAccount || activeAccount.type !== 'user') {
+  if (activeAccount?.type !== 'user') {
     return
   }
 
@@ -133,7 +133,7 @@ async function handleClaim(id: string) {
 
 async function handleReconcile(id: string) {
   const activeAccount = accountsStore.activeAccount
-  if (!activeAccount || activeAccount.type !== 'user') {
+  if (activeAccount?.type !== 'user') {
     return
   }
 
