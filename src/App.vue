@@ -90,7 +90,7 @@ watch(
     <header class="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
       <div class="max-w-6xl mx-auto px-4 h-16 sm:h-[72px] flex items-center justify-between gap-2">
         <router-link to="/" class="flex items-center gap-2.5 shrink-0 rounded-md" aria-label="Telegram Toolset">
-          <img src="/favicon.png" alt="" class="size-10 object-contain" />
+          <img src="/logo.svg" width="40" height="40" alt="" class="size-10 object-contain" />
           <span dir="ltr" class="font-bold text-xl tracking-tight hidden sm:inline">
             Telegram Toolset
           </span>
@@ -160,26 +160,8 @@ watch(
 
 <style>
 @import 'tailwindcss' source(none);
+@import './theme.css';
 @source './';
-
-@custom-variant dark (:where(.dark) &);
-
-@theme {
-  --color-gray-50: #f6f8fb;
-  --color-gray-100: #eef2f7;
-  --color-gray-200: #dfe5ef;
-  --color-gray-300: #c8d0df;
-  --color-gray-400: #94a2b8;
-  --color-gray-500: #647188;
-  --color-gray-600: #50607a;
-  --color-gray-700: #36435b;
-  --color-gray-800: #273448;
-  --color-gray-900: #152138;
-  --color-gray-950: #0d1525;
-  --color-blue-600: #1469dd;
-  --color-blue-700: #105bc2;
-  --shadow-sm: 0 2px 4px rgb(28 47 83 / 4%);
-}
 
 @layer base {
   html { color-scheme: light; }

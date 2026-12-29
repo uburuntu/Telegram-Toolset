@@ -5,16 +5,6 @@
  * To add a new module, add an entry to this array.
  */
 
-import {
-  Archive,
-  CalendarClock,
-  Download,
-  Megaphone,
-  Send,
-  Sparkles,
-  Trash2,
-  UserRound,
-} from '@lucide/vue'
 import type { RouteRecordRaw } from 'vue-router'
 import type { ToolModule } from '@/types'
 
@@ -22,7 +12,6 @@ export const modules: ToolModule[] = [
   {
     id: 'account-info',
     messages: 'accountInfo',
-    icon: UserRound,
     iconClass: 'bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
     accountType: 'any',
     route: {
@@ -34,7 +23,6 @@ export const modules: ToolModule[] = [
   {
     id: 'export-deleted',
     messages: 'exportDeleted',
-    icon: Download,
     iconClass: 'bg-violet-50 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300',
     accountType: 'user',
     route: {
@@ -47,7 +35,6 @@ export const modules: ToolModule[] = [
   {
     id: 'resend',
     messages: 'resend',
-    icon: Send,
     iconClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300',
     // Resend requires MTProto sendMessage, which is only available for user accounts.
     accountType: 'user',
@@ -61,7 +48,6 @@ export const modules: ToolModule[] = [
   {
     id: 'scheduled',
     messages: 'scheduled',
-    icon: CalendarClock,
     iconClass: 'bg-orange-50 text-orange-600 dark:bg-orange-900/40 dark:text-orange-300',
     accountType: 'user',
     route: {
@@ -73,7 +59,6 @@ export const modules: ToolModule[] = [
   {
     id: 'subscriptions',
     messages: 'subscriptions',
-    icon: Megaphone,
     iconClass: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-900/40 dark:text-cyan-300',
     accountType: 'user',
     route: {
@@ -85,7 +70,6 @@ export const modules: ToolModule[] = [
   {
     id: 'backups',
     messages: 'backups',
-    icon: Archive,
     iconClass: 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
     accountType: 'user',
     route: {
@@ -97,7 +81,6 @@ export const modules: ToolModule[] = [
   {
     id: 'delete-trace',
     messages: 'deleteTrace',
-    icon: Trash2,
     iconClass: 'bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300',
     accountType: 'user',
     route: {
@@ -109,7 +92,6 @@ export const modules: ToolModule[] = [
   {
     id: 'llm-export',
     messages: 'llmExport',
-    icon: Sparkles,
     iconClass: 'bg-purple-50 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300',
     accountType: 'user',
     route: {

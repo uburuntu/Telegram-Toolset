@@ -32,7 +32,10 @@ test.describe('Production build smoke', () => {
       'content',
       'https://telegram-toolset.rmbk.me/social-preview.png',
     )
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.png')
+    await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute(
+      'href',
+      '/favicon.png',
+    )
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
       'href',
       '/apple-touch-icon.png',
@@ -45,6 +48,14 @@ test.describe('Production build smoke', () => {
         await image.decode()
         return { width: image.naturalWidth, height: image.naturalHeight }
       }, source)
+
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
+      'href',
+      '/favicon.svg',
+    )
+    await expect(page.getByRole('banner').locator('img')).toHaveAttribute('src', '/logo.svg')
+    expect(await imageDimensions('/logo.svg')).toEqual({ width: 128, height: 128 })
+    expect(await imageDimensions('/favicon.svg')).toEqual({ width: 32, height: 32 })
 
     const favicon = await page.request.get('/favicon.png')
     expect(favicon.ok()).toBe(true)

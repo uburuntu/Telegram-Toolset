@@ -33,7 +33,6 @@ Add one entry to `src/modules/index.ts`:
 {
   id: 'example-tool',
   messages: 'exampleTool',
-  icon: Wrench,
   iconClass: 'bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
   accountType: 'user',
   route: {
@@ -44,7 +43,8 @@ Add one entry to `src/modules/index.ts`:
 }
 ```
 
-Import `Wrench` from `@lucide/vue`. Add `modules.exampleTool.name` and `modules.exampleTool.description`
+Create [the icon](./DESIGN.md#add-a-tool-icon) at `assets/icons/example-tool.svg`.
+Add `modules.exampleTool.name` and `modules.exampleTool.description`
 to each locale. The catalog uses both fields for search. The registry derives route access from
 `accountType` and shares the icon with the tool header. Keep the ID stable so saved favorites work.
 
@@ -63,7 +63,7 @@ to each locale. The catalog uses both fields for search. The registry derives ro
 - Show the exact target and payload before the action.
 - Retry only operations that are safe to repeat. A timed-out send may already have reached Telegram.
 - Reconcile ambiguous outcomes when Telegram provides a reliable read-back path.
-- Browser automation must use mock Telegram data. Do not click destructive controls against a real
+- Automated suites use mock Telegram data. Do not click destructive controls against a real
   account during automated or visual QA.
 
 ### 4. Complete the user experience
@@ -82,7 +82,10 @@ to each locale. The catalog uses both fields for search. The registry derives ro
 - Playwright for the critical route workflow and responsive behavior.
 - Production-build smoke coverage when lazy chunks, routing, or browser shims change.
 
-Run the complete local gate before requesting review:
+No credentials are needed for these checks. For a separately requested user-operated sign-in,
+follow [Browser testing](./docs/testing.md). Keep live credentials out of test artifacts and CI.
+
+Run the complete local gate before requesting review.
 
 ```bash
 npm run lint
@@ -111,12 +114,7 @@ passes.
 
 ## Public Assets
 
-Run `npm run brand:generate` to create the logo, favicon, touch icon, and social preview from
-`assets/brand/logo-source.png`. Check the transparent favicon at 16 and 32 pixels on light and dark
-backgrounds.
-
-The README and website share the 2560×1280 image at `public/social-preview.png`. To update only the
-layout or copy, edit `scripts/generate-social-preview.mjs` and run `npm run social:generate`.
-
-Do not hand-edit the PNG. Keep it below GitHub's social-preview upload limit and verify the rendered
-image at its original dimensions before committing it.
+[DESIGN.md](./DESIGN.md) records the approved toolbox, design tokens, shared components and
+[regeneration steps](./DESIGN.md#review-and-regenerate). Run `npm run brand:sheet` after editing
+SVGs or tool colors. Include the updated [reference sheet](./assets/brand/reference.png).
+Keep the social image below GitHub's upload limit and inspect it at full size.

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Telegram Toolset</title>
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#003d99"/>
+      <stop offset=".17" stop-color="#007df5"/>
+      <stop offset=".7" stop-color="#0069e1"/>
+      <stop offset="1" stop-color="#0041ad"/>
+    </linearGradient>
+    <linearGradient id="sides">
+      <stop stop-color="#4acbff" stop-opacity=".6"/>
+      <stop offset=".1" stop-color="#009dff" stop-opacity=".3"/>
+      <stop offset=".5" stop-color="#009dff" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#00369b" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#003080" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="lid" x2=".06" y2="1">
+      <stop stop-color="#69dcff"/>
+      <stop offset=".35" stop-color="#24b5ff"/>
+      <stop offset=".88" stop-color="#007bf3"/>
+      <stop offset="1" stop-color="#0052c6"/>
+    </linearGradient>
+    <linearGradient id="orange" x2="0" y2="1">
+      <stop stop-color="#ffd15b"/>
+      <stop offset=".45" stop-color="#ff9e08"/>
+      <stop offset="1" stop-color="#ed6700"/>
+    </linearGradient>
+    <linearGradient id="clip" x2=".22" y2="1">
+      <stop stop-color="#68d9ff"/>
+      <stop offset=".26" stop-color="#20afff"/>
+      <stop offset=".8" stop-color="#047cf2"/>
+      <stop offset="1" stop-color="#0053c6"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".4" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".54" stop-color="#fff"/>
+      <stop offset="1" stop-color="#e0eaff"/>
+    </linearGradient>
+    <g id="clasp">
+      <rect x="-.5" y="1.5" width="22" height="20" rx="6.5" fill="#003680" opacity=".35"/>
+      <rect width="21" height="19" rx="6" fill="url(#clip)"/>
+    </g>
+    <path id="plane" d="M38 89 81 74c4.5-1.6 6.6.4 5.2 5L73 111q-2.1 5.1-7 1.4l-9.6-7.5q-4.1-3.4-.4-7.2l14-13.6-18.3 12.4q-2.8 2-6.5.6L38 94.5q-5.8-2.4 0-5.5Z"/>
+  </defs>
+  <rect x="5" y="50" width="118" height="74" rx="19" fill="url(#body)"/>
+  <rect x="5" y="50" width="118" height="74" rx="19" fill="url(#sides)"/>
+  <path d="M5 63h118v4H5z" fill="#003b94"/>
+  <path d="M3 59c0-17 10-27 26-27h70c16 0 26 10 26 27q0 6-5 6H8q-5 0-5-6Z" fill="url(#lid)"/>
+  <path d="M28 35V27C28 13 37 4 51 4h26c14 0 23 9 23 23v8q-8 2-16 0v-8q0-7-7-7H51q-7 0-7 7v8q-8 2-16 0Z" fill="url(#orange)"/>
+  <path d="M32 29v-3q0-18 19-18h26q19 0 19 18v3" stroke="#ffda6c" stroke-width="3" stroke-linecap="round" fill="none" opacity=".3"/>
+  <use href="#clasp" x="20" y="54"/>
+  <use href="#clasp" x="87" y="54"/>
+  <use href="#plane" y="1.6" fill="#00439c" opacity=".45"/>
+  <use href="#plane" fill="url(#paper)"/>
+</svg>

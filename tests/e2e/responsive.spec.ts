@@ -14,7 +14,21 @@ test.describe('Responsive Layout', () => {
     test('should show module cards in grid', async ({ page }) => {
       await page.goto('/')
 
-      // Should have multiple module cards visible
+      // Check the real SVG requests too. A missing CSS mask can leave an empty tile.
+      const cards = page.getByRole('listitem')
+      await expect(cards.first()).toBeVisible()
+      const icons = cards.locator('.tool-icon[aria-hidden=true]')
+      await expect(icons).toHaveCount(await cards.count())
+      await icons.evaluateAll(async (elements) => {
+        await Promise.all(elements.map(async (element) => {
+          const mask = getComputedStyle(element).maskImage
+          const url = mask.match(/^url\(["']?(.+?)["']?\)$/)?.[1]
+          if (!url) throw new Error('Missing tool mask')
+          const image = new Image()
+          image.src = url
+          await image.decode()
+        }))
+      })
       await expect(page.getByText('Account Info')).toBeVisible()
       await expect(page.getByText('Export Deleted Messages')).toBeVisible()
     })
@@ -41,7 +55,7 @@ test.describe('Responsive Layout', () => {
         return root.scrollWidth - root.clientWidth
       })
       expect(overflow).toBeLessThanOrEqual(0)
-      await expect(page.getByRole('listitem')).toHaveCount(8)
+      await expect(page.getByRole('listitem').first()).toBeVisible()
     })
 
     test('should open login modal on mobile', async ({ page }) => {

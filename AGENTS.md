@@ -5,7 +5,10 @@ changes; use nested guides only if the repository deliberately adds them later.
 
 ## Design Philosophy
 
-Clean, professional, fast. No gimmicks. The interface should feel like a native tool, not a flashy website.
+Read [DESIGN.md](./DESIGN.md) before changing visuals. It records the approved blue toolbox
+identity, [light and dark examples](./assets/brand/reference.png), component choices, RTL behavior,
+icon construction and asset regeneration. Preserve the shape, orange handle and white plane.
+Use the shared theme, tool header and selector. Keep forms and workspace surfaces simple and fast.
 
 **Respect the user**: No cookie popups, unsolicited prompts, onboarding tours, newsletters, review
 begging, engagement badges, analytics, or in-app AI. Functional toasts, job status, warnings, and
@@ -28,10 +31,8 @@ This repository is no longer treated as a single-purpose deleted-messages utilit
   desktop releases.
 - `AGENTS.md` is the single agent-facing guide for repo rules, architecture notes, product direction, and the staged productionization order.
 - If docs and current code disagree, treat the codebase as the source of current behavior and this guide as the source of target direction.
-- `public/logo.png` is the primary brand mark and `public/favicon.png` is the small color
-  variant. `public/social-preview.png` is generated from the primary mark by
-  `scripts/generate-social-preview.mjs`; edit the source and run `npm run social:generate` rather
-  than hand-editing the social image.
+- [DESIGN.md](./DESIGN.md) is the visual specification. `src/theme.css` and
+  `src/modules/index.ts` supply the actual colors. The reference sheet uses both.
 
 ## Documentation Durability
 
@@ -46,7 +47,8 @@ This repository is no longer treated as a single-purpose deleted-messages utilit
 - Confirm the worktree and branch before changing files. The default branch is `main`; there is no
   `master` branch. Do not overwrite unrelated local changes.
 - Re-establish the relevant baseline with focused tests before changing behavior.
-- Prioritize live Telegram validation and safe local-data lifecycle follow-through before major rewrites or visual refreshes.
+- Keep the ordinary test suite credential-free. Use the [live test procedure](./docs/testing.md)
+  only when the user asks to validate with a real account. Never request secrets in chat.
 
 ## Working Agreement
 
@@ -72,8 +74,8 @@ Use the smallest useful loop while developing, then run the full applicable gate
 npm run lint
 npm run check:i18n
 npm run type-check
-npm run test:unit
-npm run test:component
+npm run test:unit:coverage
+npm run test:component:coverage
 npm run build
 npm run bundle:check
 npm run test:e2e
@@ -87,189 +89,26 @@ npm run test:e2e:dist
 - Browser tests must use mock account data and intercepted Telegram requests. A passing mock E2E run
   does not replace an explicitly scoped, non-destructive live Telegram smoke test.
 
-## Border Radius
+## Visual changes
 
-Use minimal rounding for a professional appearance:
-
-| Element | Tailwind Class | Pixels |
-|---------|---------------|--------|
-| Buttons | `rounded-md` | 6px |
-| Cards | `rounded-lg` | 8px |
-| Inputs | `rounded` | 4px |
-| Modals | `rounded-xl` | 12px |
-| Pills/Badges | `rounded-full` | Full |
-| Tooltips | `rounded` | 4px |
-
-**Never use**: `rounded-2xl`, `rounded-3xl` for main UI elements.
-
-## Shadows
-
-Subtle, functional shadows only:
-
-| Use Case | Tailwind Class |
-|----------|---------------|
-| Cards (resting) | `shadow-sm` |
-| Cards (hover) | `shadow` |
-| Modals | `shadow-lg` |
-| Dropdowns | `shadow-lg` |
-| Buttons | No shadow |
-
-## Animations & Transitions
-
-Instant feedback. Animations should be imperceptible, not decorative.
-
-| Type | Duration | Easing |
-|------|----------|--------|
-| Hover effects | 100ms | ease-out |
-| State changes | 100ms | ease-out |
-| Modal open/close | 100ms | ease-out |
-| Page transitions | 100ms | ease-out |
-| Loading spinners | 600ms | linear |
-
-```css
-/* Prefer the specific property being animated. */
-transition: color 100ms ease-out;
-
-/* Tailwind */
-transition-all duration-100 ease-out
-```
-
-**Never use**: Slow transitions (>150ms for interactions), bouncy effects, or decorative animations.
-
-## Color Palette
-
-Telegram-inspired, with good dark mode support:
-
-### Light Mode
-- Background: `bg-gray-50` (#f9fafb)
-- Card: `bg-white` (#ffffff)
-- Text: `text-gray-900` (#111827)
-- Muted: `text-gray-500` (#6b7280)
-- Border: `border-gray-200` (#e5e7eb)
-
-### Dark Mode
-- Background: `dark:bg-gray-950` (#030712)
-- Card: `dark:bg-gray-900` (#111827)
-- Text: `dark:text-white` (#ffffff)
-- Muted: `dark:text-gray-400` (#9ca3af)
-- Border: `dark:border-gray-800` (#1f2937)
-
-### Accent Colors
-- Primary: `blue-600` (#2563eb)
-- Primary Hover: `blue-700` (#1d4ed8)
-- Success: `green-600` (#16a34a)
-- Warning: `amber-500` (#f59e0b)
-- Error: `red-600` (#dc2626)
-- Bot Accent: `purple-600` (#9333ea)
-
-## Typography
-
-System fonts for performance, clear hierarchy:
-
-```css
-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-```
-
-| Element | Classes |
-|---------|---------|
-| Page Title | `text-2xl font-bold` |
-| Section Title | `text-lg font-semibold` |
-| Card Title | `text-base font-medium` |
-| Body | `text-sm` |
-| Caption | `text-xs text-gray-500` |
-
-## Spacing
-
-8px grid system:
-
-- `p-1` = 4px
-- `p-2` = 8px
-- `p-3` = 12px
-- `p-4` = 16px
-- `p-6` = 24px
-- `p-8` = 32px
-
-Use consistent spacing within component types.
-
-## Component Patterns
-
-### Buttons
-
-```html
-<!-- Primary -->
-<button class="px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 transition-colors duration-100">
-  Action
-</button>
-
-<!-- Secondary -->
-<button class="px-4 py-2 rounded-md font-medium text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-100">
-  Cancel
-</button>
-```
-
-### Cards
-
-```html
-<div class="p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow transition-shadow duration-100">
-  Content
-</div>
-```
-
-### Inputs
-
-```html
-<input class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100" />
-```
-
-### Modals
-
-```html
-<div class="bg-white dark:bg-gray-900 rounded-xl shadow-lg max-w-md w-full p-6">
-  Content
-</div>
-```
-
-## Things to Avoid
-
-1. **Excessive rounding** - No `rounded-2xl` or `rounded-3xl`
-2. **Heavy shadows** - No `shadow-xl` or `shadow-2xl`
-3. **Slow animations** - Nothing over 150ms for interactions
-4. **Gradient backgrounds** - Keep backgrounds solid
-5. **Decorative icons** - Icons should be functional
-6. **Bouncy/spring effects** - Keep animations linear/ease-out
-7. **Parallax or scroll effects** - Keep it simple
-8. **Excessive spacing** - Don't waste screen space
-9. **Text truncation** - Never truncate primary content; OK for navigation previews
-10. **Right-aligned text** - Left-align everything
-11. **Relative dates** - Use absolute dates ("Dec 22, 2024" not "2 days ago")
-12. **Hover-only controls** - All actions must be visible without hovering
-13. **cursor-pointer on buttons** - Native cursor is sufficient; don't add to `<button>` or `<label>`
-14. **Floating controls** - Controls stay in place; content scrolls
-
-## Accessibility
-
-- Maintain 4.5:1 contrast ratio for text
-- All interactive elements must have focus states
-- Use semantic HTML elements
-- Support keyboard navigation
-- Respect `prefers-reduced-motion`
-
-## Responsive Breakpoints
-
-```css
-sm: 640px   /* Mobile landscape */
-md: 768px   /* Tablet */
-lg: 1024px  /* Desktop */
-xl: 1280px  /* Large desktop */
-```
-
-Mobile-first approach: default styles for mobile, add complexity at larger breakpoints.
+- Match [the design guide](./DESIGN.md) and inspect the actual screen. Preserve visible focus,
+  keyboard interaction, readable contrast, reduced motion, logical RTL spacing and localized labels.
+- Each tool gets one `assets/icons/<id>.svg` and a registry `iconClass`. Use `ToolIcon` for that
+  identity and Lucide for common controls. Keep IDs stable for saved favorites.
+- Run `npm run brand:sheet` after changing an icon, tile color or registry entry. Check small sizes
+  on both themes. The PNG and SVG logo sources are independent. Never overwrite SVGs by embedding
+  raster files or hand-edit generated PNGs.
+- Inspect one narrow mobile and one desktop viewport, including an RTL locale and dark mode.
+  Use mock data for screenshots. Keep primary content visible, allow wrapping, avoid hover-only
+  actions and keep workflow controls in document flow.
 
 ## Core Architecture (Web App)
 
 - **App shell**: Vue 3 + Vite + TypeScript, Pinia, and Vue Router. The shell owns the persistent
   header, multi-account switcher, session-recovery banner, long-running job surface, toast region,
-  and privacy footer. The landing page is the tool registry; authenticated routes are lazy-loaded.
+  and privacy footer. The catalog and Local data work signed out. Keep Telegram behind
+  `src/components/auth/session-ui.ts`. Start one session runtime before mounting protected views,
+  and retain it for teardown after the last account is removed.
 - **Modules system**: `src/modules/index.ts` is the registry for first-class, expandable tools. New modules must plug into shared auth, permissions, navigation, and QA patterns.
 - **Auth UX**: Multi-account auth/session handling is a shared platform capability, not a one-off flow owned by a single module.
 - **Telegram clients**:
@@ -442,8 +281,9 @@ Lazy-loaded tool routes and authenticated workspace routes:
   → explicit acknowledgement → reviewed deletion of messages attributed to the active user
 - **LlmExportView**: Chat-history export and archive formatting for external assistants/tools
 - **AccountInfoView**: Extended user profile/security/session facts or current Bot API capabilities
-- **BackupsView**: Account-owned backup management and resend entry points
-- **LocalDataView**: Account-independent inspection, repair, claim, and deletion of retained local data
+- **SubscriptionsView**: Channel discovery, explicit review and sequential unsubscribe
+- **BackupsView**: Account-owned backup management, repair, claim and resend entry points
+- **LocalDataView**: Account-independent inspection and deletion of retained data, and credential clearing
 
 ## Key Design Decisions
 

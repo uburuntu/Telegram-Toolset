@@ -3,6 +3,7 @@ import { CodeXml, EyeOff, LayoutGrid, List, Search, ShieldCheck, Star, X } from 
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import ToolIcon from '@/components/common/ToolIcon.vue'
 import { useToolPreferences } from '@/composables/useToolPreferences'
 import { modules, repositoryUrl } from '@/modules'
 import { useAccountsStore, useUiStore } from '@/stores'
@@ -146,7 +147,7 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
         <button type="button" @click="openTool(tool)" :aria-label="name" :aria-describedby="tool.id + '-description'"
           class="flex h-full w-full rounded-lg text-start gap-4" :class="list ? 'items-center py-3 ps-4 pe-14' : 'flex-col items-start p-3 sm:p-5'">
           <span :class="tool.iconClass" class="flex items-center justify-center size-11 rounded-lg shrink-0">
-            <component :is="tool.icon" :size="24" />
+            <ToolIcon :tool="tool" :size="24" />
           </span>
           <span class="min-w-0 wrap-anywhere">
             <span class="block text-sm sm:text-base font-semibold leading-snug tracking-[-0.015em]">{{ name }}</span>

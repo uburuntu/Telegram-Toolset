@@ -73,7 +73,8 @@ doesn't confirm a request, refresh your subscriptions to verify the result befor
 The platform handles the common work: login, account switching, chat selection, long-running jobs,
 local storage, translations, and browser testing. A new tool can focus on the Telegram job it solves.
 
-1. Add the tool and its route to [`src/modules/index.ts`](./src/modules/index.ts).
+1. Add the tool and its route to [`src/modules/index.ts`](./src/modules/index.ts) and draw its
+   [SVG icon](./DESIGN.md#add-a-tool-icon).
 2. Build its screen under `src/modules/<tool>/` using shared workspace components.
 3. Add any Telegram operations to the typed gateway instead of calling mtcute directly.
 4. Use the shared job runtime for long-running or destructive work.
@@ -140,6 +141,8 @@ Detailed architecture constraints and browser integration lessons live in [`AGEN
 
 ## Contributing and Security
 
+- Follow the [blue toolbox design guide](./DESIGN.md) and inspect the [icon sheet](./assets/brand/reference.png).
+- [Browser testing](./docs/testing.md) covers the default mock suite and optional local sign-in.
 - Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening a substantial pull request.
 - Report vulnerabilities privately using [`SECURITY.md`](./SECURITY.md). Never put Telegram
   credentials, session strings, bot tokens, or private chat content in a public issue.

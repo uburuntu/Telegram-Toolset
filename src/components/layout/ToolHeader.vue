@@ -2,6 +2,7 @@
 import { ArrowLeft, Database } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ToolIcon from '@/components/common/ToolIcon.vue'
 import { getModule } from '@/modules'
 
 const props = defineProps<{ tool?: string; title: string; subtitle?: string }>()
@@ -20,7 +21,8 @@ defineExpose({ focus: () => heading.value?.focus() })
     <div class="flex items-center flex-wrap gap-4">
       <span class="flex size-12 shrink-0 items-center justify-center rounded-lg"
         :class="module ? module.iconClass : 'bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300'">
-        <component :is="module ? module.icon : Database" :size="26" />
+        <ToolIcon v-if="module" :tool="module" :size="26" />
+        <Database v-else :size="26" aria-hidden="true" />
       </span>
       <div class="min-w-0 flex-1 basis-40">
         <h1 ref="heading" tabindex="-1" class="text-2xl font-bold leading-tight wrap-anywhere">{{ title }}</h1>
