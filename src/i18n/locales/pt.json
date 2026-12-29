@@ -333,6 +333,10 @@
       "name": "Mensagens Agendadas",
       "description": "Gerencie suas mensagens agendadas"
     },
+    "subscriptions": {
+      "name": "Inscrições em canais",
+      "description": "Encontre canais e cancele uma ou várias inscrições de uma vez"
+    },
     "deleteTrace": {
       "name": "Excluir minhas mensagens",
       "description": "Encontre e exclua mensagens enviadas por você nos chats selecionados"
@@ -597,6 +601,34 @@
     "backToHome": "Voltar ao Início",
     "resendAnother": "Reenviar Outro",
     "chooseContent": "Escolha pelo menos um tipo de conteúdo para enviar."
+  },
+  "subscriptions": {
+    "description": "Selecione os canais dos quais deseja sair. A lista inclui canais arquivados. Grupos e canais que pertencem a você ficam ocultos.",
+    "search": "Pesquisar nas inscrições",
+    "empty": "Nenhum canal disponível para sair.",
+    "refresh": "Atualizar canais",
+    "loadError": "Não foi possível carregar suas inscrições. Verifique a conexão e tente novamente.",
+    "review": "Revisar seleção ({count})",
+    "reviewTitle": "Confira os canais antes de sair",
+    "reviewAccount": "Você vai cancelar as inscrições da conta {account}.",
+    "private": "Privado",
+    "warning": "Você deixará de receber publicações. Talvez perca o acesso a canais privados e precise de um novo convite para voltar.",
+    "acknowledge": "Quero sair de todos os canais da lista.",
+    "unsubscribe": "Cancelar inscrições ({count})",
+    "job": "Sair de {channel}",
+    "jobMultiple": "Sair de {channel} e de mais {count}",
+    "progress": "Canais processados: {current} de {total}",
+    "cancelling": "A operação vai parar após a solicitação atual…",
+    "results": "Resultado do cancelamento",
+    "summary": "Você saiu de {count} de {total} canais.",
+    "uncertain": "O Telegram não confirmou algumas solicitações. Atualize suas inscrições antes de tentar de novo.",
+    "sessionChanged": "A conta ou sessão mudou. Atualize os canais e revise a seleção.",
+    "outcome": {
+      "delivered": "Inscrição cancelada",
+      "failed": "Falha ao sair",
+      "skipped": "Ignorado",
+      "delivery_uncertain": "Verificar no Telegram"
+    }
   },
   "scheduled": {
     "title": "Mensagens Agendadas",

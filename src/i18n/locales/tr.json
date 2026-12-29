@@ -333,6 +333,10 @@
       "name": "Zamanlanmış Mesajlar",
       "description": "Zamanlanmış mesajlarınızı yönetin"
     },
+    "subscriptions": {
+      "name": "Kanal abonelikleri",
+      "description": "Kanalları bulun ve bir veya daha fazla aboneliği tek seferde iptal edin"
+    },
     "deleteTrace": {
       "name": "Mesajlarımı Sil",
       "description": "Seçili sohbetlerde gönderdiğiniz mesajları bulun ve silin"
@@ -597,6 +601,34 @@
     "backToHome": "Ana Sayfaya Dön",
     "resendAnother": "Başka Bir Yeniden Gönder",
     "chooseContent": "Göndermek için en az bir içerik türü seçin."
+  },
+  "subscriptions": {
+    "description": "Ayrılmak istediğiniz kanalları seçin. Arşivlenmiş kanallar da listelenir. Gruplar ve sahibi olduğunuz kanallar gösterilmez.",
+    "search": "Abone olduğunuz kanallarda ara",
+    "empty": "Ayrılabileceğiniz kanal bulunamadı.",
+    "refresh": "Kanalları yenile",
+    "loadError": "Abonelikler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "review": "Seçimi incele ({count})",
+    "reviewTitle": "Ayrılmadan önce kanalları kontrol edin",
+    "reviewAccount": "{account} hesabına ait abonelikleri iptal etmek üzeresiniz.",
+    "private": "Özel",
+    "warning": "Yeni gönderiler artık size ulaşmayacak. Özel kanallara erişiminizi kaybedebilir ve tekrar katılmak için yeni bir davete ihtiyaç duyabilirsiniz.",
+    "acknowledge": "Listelenen tüm kanallardan ayrılmak istiyorum.",
+    "unsubscribe": "Abonelikleri iptal et ({count})",
+    "job": "{channel} kanalından ayrıl",
+    "jobMultiple": "{channel} kanalından ve {count} kanaldan daha ayrıl",
+    "progress": "İşlenen kanal sayısı: {current}/{total}",
+    "cancelling": "Geçerli istek tamamlanınca durdurulacak…",
+    "results": "Abonelik iptali sonuçları",
+    "summary": "{total} kanaldan {count} tanesinden ayrıldınız.",
+    "uncertain": "Telegram bazı istekleri onaylamadı. Tekrar denemeden önce aboneliklerinizi yenileyin.",
+    "sessionChanged": "Hesabınız veya oturumunuz değişti. Kanalları yenileyip seçiminizi tekrar kontrol edin.",
+    "outcome": {
+      "delivered": "Abonelik iptal edildi",
+      "failed": "İşlem başarısız",
+      "skipped": "Atlandı",
+      "delivery_uncertain": "Telegram’da kontrol edin"
+    }
   },
   "scheduled": {
     "title": "Zamanlanmış Mesajlar",

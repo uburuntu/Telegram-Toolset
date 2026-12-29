@@ -333,6 +333,10 @@
       "name": "Pesan Terjadwal",
       "description": "Kelola pesan terjadwal Anda"
     },
+    "subscriptions": {
+      "name": "Langganan kanal",
+      "description": "Cari kanal dan berhenti berlangganan satu atau beberapa kanal sekaligus"
+    },
     "deleteTrace": {
       "name": "Hapus pesan saya",
       "description": "Temukan dan hapus pesan yang Anda kirim di obrolan pilihan"
@@ -597,6 +601,34 @@
     "backToHome": "Kembali ke Beranda",
     "resendAnother": "Kirim Ulang Lainnya",
     "chooseContent": "Pilih setidaknya satu jenis konten untuk dikirim."
+  },
+  "subscriptions": {
+    "description": "Pilih kanal yang ingin Anda tinggalkan, termasuk kanal yang diarsipkan. Grup dan kanal milik Anda tidak ditampilkan.",
+    "search": "Cari kanal yang Anda ikuti",
+    "empty": "Tidak ada kanal yang dapat Anda tinggalkan.",
+    "refresh": "Muat ulang kanal",
+    "loadError": "Langganan gagal dimuat. Periksa koneksi Anda dan coba lagi.",
+    "review": "Tinjau pilihan ({count})",
+    "reviewTitle": "Tinjau kanal sebelum keluar",
+    "reviewAccount": "Anda akan berhenti berlangganan dengan akun {account}.",
+    "private": "Privat",
+    "warning": "Anda tidak akan lagi menerima kiriman. Anda mungkin kehilangan akses ke kanal privat dan memerlukan undangan baru untuk bergabung kembali.",
+    "acknowledge": "Saya ingin keluar dari semua kanal di atas.",
+    "unsubscribe": "Berhenti berlangganan ({count})",
+    "job": "Berhenti berlangganan {channel}",
+    "jobMultiple": "Berhenti berlangganan {channel} dan {count} kanal lainnya",
+    "progress": "{current} dari {total} kanal diproses",
+    "cancelling": "Berhenti setelah permintaan saat ini selesai…",
+    "results": "Hasil penghentian langganan",
+    "summary": "Anda telah keluar dari {count} dari total {total} kanal.",
+    "uncertain": "Telegram belum mengonfirmasi beberapa permintaan. Muat ulang langganan sebelum mencoba lagi.",
+    "sessionChanged": "Akun atau sesi Anda telah berubah. Muat ulang kanal dan tinjau kembali pilihan Anda.",
+    "outcome": {
+      "delivered": "Berhasil keluar",
+      "failed": "Gagal",
+      "skipped": "Dilewati",
+      "delivery_uncertain": "Periksa di Telegram"
+    }
   },
   "scheduled": {
     "title": "Pesan Terjadwal",
