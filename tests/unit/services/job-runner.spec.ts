@@ -122,15 +122,15 @@ describe('job-runner', () => {
     expect(() => cancelJob('missing')).not.toThrow()
   })
 
-  it('aborts mutation jobs and waits for their in-flight work to settle', async () => {
+  it.each(['trace-delete', 'unsubscribe'] as const)('aborts %s and waits for in-flight work to settle', async (kind) => {
     const { context, controller } = newJob()
     let release!: () => void
     let observedAbort = false
     const work = runJob({
       context,
       controller,
-      kind: 'trace-delete',
-      title: 'Delete my messages',
+      kind,
+      title: 'Test mutation',
       execute: ({ signal }) =>
         new Promise<string>((resolve) => {
           release = () => resolve('settled')

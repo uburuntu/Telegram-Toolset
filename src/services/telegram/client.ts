@@ -28,6 +28,7 @@ import {
   getUsers,
   iterDialogs,
   iterHistory,
+  leaveChat,
   logOut,
   resolvePeer,
   searchMessages,
@@ -40,12 +41,14 @@ import {
 import type { AccountSessionIssue } from '@/stores/accounts'
 import type {
   AdminLogIterOptions,
+  ChannelSubscription,
   ChatHistoryOptions,
   ChatInfo,
   ChatMessage,
   ChatValidationResult,
   ConnectionState,
   DeletedMessage,
+  DeliveryOutcome,
   MediaType,
   OwnMessageSearchOptions,
   OwnMessageSearchPage,
@@ -108,6 +111,17 @@ function toUserInfo(user: User): UserInfo {
 
 function isUnauthorizedError(error: unknown): boolean {
   return tl.RpcError.is(error) && error.code === tl.RpcError.UNAUTHORIZED
+}
+
+function isLeaveableChannel(peer: Peer): peer is Extract<Peer, { type: 'chat' }> {
+  return (
+    peer.type === 'chat' &&
+    peer.raw._ === 'channel' &&
+    !peer.raw.min &&
+    peer.chatType === 'channel' &&
+    peer.isMember &&
+    !peer.isCreator
+  )
 }
 
 function toBlob(bytes: Uint8Array, mimeType: string): Blob {
@@ -766,6 +780,77 @@ export class TelegramService {
     }
 
     return chats
+  }
+
+  async getSubscribedChannels(signal: AbortSignal): Promise<ChannelSubscription[]> {
+    const client = await this.getConnectedClient()
+    signal.throwIfAborted()
+    const channels = new Map<string, ChannelSubscription>()
+    for await (const dialog of iterDialogs(client, { archived: 'keep', pinned: 'keep' })) {
+      signal.throwIfAborted()
+      const peer = dialog.peer
+      if (!isLeaveableChannel(peer)) continue
+      const { rawId, accessHash } = peerToPeerRef(peer)
+      if (!accessHash || accessHash === '0' || channels.has(rawId)) continue
+      channels.set(rawId, {
+        id: BigInt(rawId),
+        type: 'channel',
+        peerId: String(peer.id),
+        peerRef: { kind: 'channel', rawId, accessHash },
+        title: peer.displayName,
+        username: peer.username || undefined,
+        participantCount: peer.membersCount ?? undefined,
+        lastMessageDate: dialog.lastMessage?.date,
+        isAdmin: peer.isAdmin,
+        canExport: peer.isAdmin,
+        canSend: this.canSendToPeer(peer),
+      })
+    }
+    return [...channels.values()]
+  }
+
+  async unsubscribeChannel(
+    channel: ChannelSubscription,
+    canProceed: () => boolean,
+  ): Promise<Exclude<DeliveryOutcome, 'abandoned'>> {
+    // Do not wait on a session transition: the coordinator may be waiting for this job.
+    const client = this.client
+    const current = () => client === this.client && !this._accountTransitionPromise && canProceed()
+    if (
+      !client ||
+      !current() ||
+      channel.type !== 'channel' ||
+      channel.peerRef.kind !== 'channel' ||
+      channel.peerRef.rawId !== String(channel.id)
+    ) {
+      return 'skipped'
+    }
+
+    let dispatched = false
+    try {
+      const input = buildInputPeer(channel.peerRef)
+      if (input?._ !== 'inputPeerChannel') return 'skipped'
+      // The channel may have changed owner, name or visibility since the review.
+      const peer = await getChat(client, input)
+      if (
+        !current() ||
+        !isLeaveableChannel(peer) ||
+        peerRawId(peer) !== channel.peerRef.rawId ||
+        peer.displayName !== channel.title ||
+        (peer.username || undefined) !== channel.username
+      )
+        return 'skipped'
+
+      dispatched = true
+      await leaveChat(client, input)
+      return 'delivered'
+    } catch (error) {
+      if (!dispatched) return current() ? 'failed' : 'skipped'
+      // Only a definite RPC rejection proves the request failed. Never replay a lost reply.
+      return tl.RpcError.is(error) && error.code >= 400 && error.code < 500
+        ? 'failed'
+        : 'delivery_uncertain'
+    }
   }
 
   async canExportFromChat(chatId: bigint): Promise<boolean> {

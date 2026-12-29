@@ -39,6 +39,12 @@ export interface ChatInfo {
   lastMessageDate?: Date
 }
 
+// A joined broadcast channel the active account can leave. Keep this snapshot in memory only.
+export interface ChannelSubscription extends ChatInfo {
+  type: 'channel'
+  peerRef: PeerRef & { kind: 'channel'; accessHash: string }
+}
+
 export interface UserInfo {
   id: bigint
   firstName: string

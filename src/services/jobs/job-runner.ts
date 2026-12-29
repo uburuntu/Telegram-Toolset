@@ -21,6 +21,7 @@ const runningJobs = new Map<string, RunningJob>()
 const MUTATION_JOB_KINDS: ReadonlySet<JobKind> = new Set([
   'resend',
   'scheduled-delete',
+  'unsubscribe',
   'trace-delete',
 ])
 

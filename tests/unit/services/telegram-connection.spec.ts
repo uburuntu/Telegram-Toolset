@@ -1,4 +1,4 @@
-import { Long, tl } from '@mtcute/web'
+import { Chat, Long, tl } from '@mtcute/web'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -19,6 +19,7 @@ const mtcuteMethods = vi.hoisted(() => ({
   getUsers: vi.fn(),
   iterDialogs: vi.fn(),
   iterHistory: vi.fn(),
+  leaveChat: vi.fn(),
   logOut: vi.fn(),
   resolvePeer: vi.fn(),
   searchMessages: vi.fn(),
@@ -57,6 +58,19 @@ const groupPeer = {
   isAdmin: false,
   isCreator: false,
   permissions: null,
+}
+
+function broadcast(overrides: Partial<tl.RawChannel> = {}) {
+  return new Chat({
+    _: 'channel',
+    id: 42,
+    title: 'Bulletin',
+    photo: { _: 'chatPhotoEmpty' },
+    date: 1,
+    broadcast: true,
+    accessHash: Long.fromNumber(123),
+    ...overrides,
+  })
 }
 
 function emptyAsyncIterable() {
@@ -380,6 +394,85 @@ describe('TelegramService connection state', () => {
       },
       { silent: true },
     )
+  })
+
+  describe('channel subscriptions', () => {
+    const channel = {
+      id: 42n,
+      type: 'channel' as const,
+      title: 'Bulletin',
+      peerRef: { kind: 'channel' as const, rawId: '42', accessHash: '123' },
+      isAdmin: false,
+      canExport: false,
+      canSend: false,
+    }
+
+    beforeEach(() => {
+      installActiveUserAccount()
+      service.client = { isConnected: true }
+      mtcuteMethods.getChat.mockResolvedValue(broadcast())
+      mtcuteMethods.leaveChat.mockResolvedValue(undefined)
+    })
+
+    it('lists joined broadcasts once, including archived but excluding owners and groups', async () => {
+      const peers = [
+        userPeer,
+        groupPeer,
+        broadcast({ id: 2, creator: true }),
+        broadcast({ id: 3, left: true }),
+        broadcast({ id: 4, broadcast: false, megagroup: true }),
+        broadcast({ id: 5, accessHash: undefined }),
+        broadcast({ id: 6, min: true }),
+        broadcast(),
+        broadcast(),
+      ]
+      mtcuteMethods.iterDialogs.mockReturnValue(peers.map((peer) => ({ peer })))
+      const list = await service.getSubscribedChannels(new AbortController().signal)
+      expect(list).toMatchObject([channel])
+      expect(mtcuteMethods.iterDialogs).toHaveBeenCalledWith(service.client, {
+        archived: 'keep',
+        pinned: 'keep',
+      })
+      expect(mtcuteMethods.getChat).not.toHaveBeenCalled()
+    })
+
+    it('rechecks the exact input channel and leaves it once', async () => {
+      expect(await service.unsubscribeChannel(channel, () => true)).toBe('delivered')
+      const input = { _: 'inputPeerChannel', channelId: 42, accessHash: Long.fromNumber(123) }
+      expect(mtcuteMethods.getChat).toHaveBeenCalledWith(service.client, input)
+      expect(mtcuteMethods.leaveChat).toHaveBeenCalledExactlyOnceWith(service.client, input)
+    })
+
+    it.each([
+      { id: 43 }, { creator: true }, { left: true }, { title: 'Renamed' },
+      { username: 'renamed' }, { broadcast: false, megagroup: true },
+    ])('skips changed or ineligible channels (%j)', async (change) => {
+      mtcuteMethods.getChat.mockResolvedValue(broadcast(change))
+      expect(await service.unsubscribeChannel(channel, () => true)).toBe('skipped')
+      expect(mtcuteMethods.leaveChat).not.toHaveBeenCalled()
+    })
+
+    it('checks cancellation again after resolving the peer', async () => {
+      const guard = vi.fn().mockReturnValueOnce(true).mockReturnValue(false)
+      expect(await service.unsubscribeChannel(channel, guard)).toBe('skipped')
+      expect(mtcuteMethods.getChat).toHaveBeenCalledOnce()
+      expect(mtcuteMethods.leaveChat).not.toHaveBeenCalled()
+    })
+
+    it('treats read failures and definitive rejections as failures without retries', async () => {
+      mtcuteMethods.getChat.mockRejectedValueOnce(new Error('offline'))
+      expect(await service.unsubscribeChannel(channel, () => true)).toBe('failed')
+      expect(mtcuteMethods.leaveChat).not.toHaveBeenCalled()
+      mtcuteMethods.leaveChat.mockRejectedValueOnce(new tl.RpcError(400, 'USER_CREATOR'))
+      expect(await service.unsubscribeChannel(channel, () => true)).toBe('failed')
+      expect(mtcuteMethods.leaveChat).toHaveBeenCalledOnce()
+    })
+
+    it('never retries an ambiguous leave request', async () => {
+      mtcuteMethods.leaveChat.mockRejectedValueOnce(new Error('connection lost'))
+      expect(await service.unsubscribeChannel(channel, () => true)).toBe('delivery_uncertain')
+      expect(mtcuteMethods.leaveChat).toHaveBeenCalledOnce()
+    })
   })
 
   it('searches only the active user messages with a resumable cursor', async () => {

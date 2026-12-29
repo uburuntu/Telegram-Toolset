@@ -14,6 +14,7 @@ export type JobKind =
   | 'resend'
   | 'scheduled-scan'
   | 'scheduled-delete'
+  | 'unsubscribe'
   | 'trace-scan'
   | 'trace-delete'
   | 'chat-history'

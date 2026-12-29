@@ -31,12 +31,13 @@ import type {
   TelegramSendFileOptions,
   TelegramSendGateway,
   TelegramSessionSnapshot,
+  TelegramSubscriptionsGateway,
   TelegramTraceGateway,
   TelegramUserAccountSessionInput,
   TelegramUserAuthOptions,
 } from './contracts'
 
-export interface TelegramServiceAdapterTarget {
+export interface TelegramServiceAdapterTarget extends TelegramSubscriptionsGateway {
   readonly isConnected: boolean
   readonly user: UserInfo | null
   readonly connectionState: ConnectionState
@@ -131,6 +132,11 @@ export function createTelegramGateway(service: TelegramServiceAdapterTarget): Te
     getDialogs: (limit) => service.getDialogs(limit),
   }
 
+  const subscriptions: TelegramSubscriptionsGateway = {
+    getSubscribedChannels: (signal) => service.getSubscribedChannels(signal),
+    unsubscribeChannel: (channel, canProceed) => service.unsubscribeChannel(channel, canProceed),
+  }
+
   const adminLog: TelegramAdminLogGateway = {
     canExportFromChat: (chatId) => service.canExportFromChat(chatId),
     validateChatForExport: (chatId) => service.validateChatForExport(chatId),
@@ -190,6 +196,7 @@ export function createTelegramGateway(service: TelegramServiceAdapterTarget): Te
   return Object.freeze({
     auth: Object.freeze(auth),
     dialogs: Object.freeze(dialogs),
+    subscriptions: Object.freeze(subscriptions),
     adminLog: Object.freeze(adminLog),
     entities: Object.freeze(entities),
     media: Object.freeze(media),
