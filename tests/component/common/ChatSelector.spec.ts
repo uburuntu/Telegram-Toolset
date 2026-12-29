@@ -34,8 +34,9 @@ const chats: ChatInfo[] = [
   }),
 ]
 
-function mountSelector(props: Record<string, unknown> = {}) {
+function mountSelector(props: Record<string, unknown> = {}, attachTo?: HTMLElement) {
   return mount(ChatSelector, {
+    attachTo,
     props: { chats, ...props },
     global: { plugins: [i18n] },
   })
@@ -129,5 +130,44 @@ describe('ChatSelector', () => {
     expect(wrapper.text()).toContain('Private Group')
     expect(wrapper.text()).not.toContain('Read-only News')
     expect(wrapper.text()).not.toContain('Public chats only')
+  })
+
+  it('navigates filtered chats from search without selecting one', async ({ onTestFinished }) => {
+    const wrapper = mountSelector({}, document.body)
+    onTestFinished(() => wrapper.unmount())
+    const search = wrapper.get('input[type="search"]')
+    await search.setValue('group')
+    const rows = wrapper.findAll('button[aria-pressed]')
+    expect(rows).toHaveLength(2)
+
+    await search.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(rows[0].element)
+    await rows[0].trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(rows[1].element)
+    await rows[1].trigger('keydown', { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(rows[0].element)
+    await rows[0].trigger('keydown', { key: 'Escape' })
+    expect(document.activeElement).toBe(search.element)
+    expect(wrapper.emitted('select')).toBeUndefined()
+  })
+
+  it('skips disabled checkboxes when a selection limit is reached', async ({ onTestFinished }) => {
+    const wrapper = mountSelector(
+      {
+        selectedIds: ['3'],
+        config: { mode: 'multiple', maxSelections: 1 },
+      },
+      document.body,
+    )
+    onTestFinished(() => wrapper.unmount())
+
+    const search = wrapper.get('input[type="search"]')
+    await search.trigger('keydown', { key: 'ArrowDown' })
+    const selected = wrapper.findAll('label').find((label) => label.text().includes('Public Group'))!
+    const checkbox = selected.get('input')
+    expect(document.activeElement).toBe(checkbox.element)
+    await checkbox.trigger('keydown', { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(search.element)
+    expect(wrapper.emitted('toggle')).toBeUndefined()
   })
 })

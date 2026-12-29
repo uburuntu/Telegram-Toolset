@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Bot, UserRoundPlus, X } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAccountProfilePhotos } from '@/composables'
@@ -13,6 +14,21 @@ const { loadAccountProfilePhoto, photoUrlFor, pruneAccountProfilePhotos } =
   useAccountProfilePhotos()
 
 const isOpen = ref(false)
+const trigger = ref<HTMLButtonElement>()
+
+function leaveMenu(event: FocusEvent) {
+  if (
+    event.currentTarget instanceof Node &&
+    event.relatedTarget instanceof Node &&
+    !event.currentTarget.contains(event.relatedTarget)
+  )
+    closeDropdown()
+}
+
+function dismissMenu() {
+  closeDropdown()
+  trigger.value?.focus()
+}
 
 function toggleDropdown(): void {
   isOpen.value = !isOpen.value
@@ -28,18 +44,18 @@ function selectAccount(id: string): void {
 }
 
 function addUserAccount(): void {
-  closeDropdown()
+  dismissMenu()
   uiStore.openModal('LoginModal', { requiredType: 'user' })
 }
 
 function addBotAccount(): void {
-  closeDropdown()
+  dismissMenu()
   uiStore.openModal('LoginModal', { requiredType: 'bot' })
 }
 
 function reloginAccount(id: string): void {
   accountsStore.setActiveAccount(id)
-  closeDropdown()
+  dismissMenu()
   uiStore.openModal('LoginModal', {
     requiredType: 'user',
     replaceAccountId: id,
@@ -50,6 +66,7 @@ async function removeAccount(id: string): Promise<void> {
   if (confirm(`${t('accounts.removeAccount')}?`)) {
     try {
       await accountsStore.removeAccount(id)
+      if (!accountsStore.hasAnyAccount) closeDropdown()
     } catch (error) {
       uiStore.showToast('error', error instanceof Error ? error.message : t('common.error'))
     }
@@ -115,14 +132,14 @@ watch(
 </script>
 
 <template>
-  <div class="relative">
+  <div class="relative" @keydown.esc="dismissMenu" @focusout="leaveMenu">
     <button
+      ref="trigger"
       data-testid="account-menu-trigger"
       @click="toggleDropdown"
       :title="activeAccountNeedsLogin ? t('accounts.needsLogin') : undefined"
       :aria-label="displayName"
       :aria-expanded="isOpen"
-      aria-haspopup="true"
       class="flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-100"
     >
       <AccountAvatar
@@ -168,7 +185,7 @@ watch(
     >
       <div
         v-if="isOpen"
-        class="absolute right-0 mt-1 w-72 bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50"
+        class="absolute end-0 mt-2 w-72 max-h-[70vh] overflow-auto bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50"
       >
         <div v-if="accountsStore.accounts.length > 0" class="p-1.5">
           <p class="px-2.5 py-1 text-xs font-medium text-gray-400 uppercase tracking-wide">
@@ -191,7 +208,7 @@ watch(
           >
             <button
               @click="selectAccount(account.id)"
-              class="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+              class="flex min-w-0 flex-1 items-center gap-2.5 text-start"
             >
               <AccountAvatar
                 :account="account"
@@ -246,14 +263,7 @@ watch(
                 class="p-1 text-gray-400 hover:text-red-500 transition-colors duration-100"
                 :title="t('accounts.removeAccount')"
               >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
+                <X :size="16" />
               </button>
             </div>
           </div>
@@ -267,18 +277,18 @@ watch(
         <div class="p-1.5">
           <button
             @click="addUserAccount"
-            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-100"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-start hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-100"
           >
-            <span class="text-base">➕</span>
+            <span class="text-base"><UserRoundPlus :size="18" /></span>
             <span class="text-sm text-gray-700 dark:text-gray-300">{{
               t('accounts.addUserAccount')
             }}</span>
           </button>
           <button
             @click="addBotAccount"
-            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-100"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-start hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-100"
           >
-            <span class="text-base">🤖</span>
+            <span class="text-base"><Bot :size="18" /></span>
             <span class="text-sm text-gray-700 dark:text-gray-300">{{
               t('accounts.addBotToken')
             }}</span>

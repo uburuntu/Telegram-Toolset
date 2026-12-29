@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FloodWaitIndicator from '@/components/common/FloodWaitIndicator.vue'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import PersistenceNotice from '@/components/storage/PersistenceNotice.vue'
 import ChatSelector from '@/components/telegram/ChatSelector.vue'
 import type { ChatSelectorConfig } from '@/components/telegram/chat-selector'
@@ -14,7 +15,7 @@ import {
   getFormatMimeType,
 } from '@/services/llm-export/format-service'
 import { quotaManager } from '@/services/storage/quota'
-import { telegramService } from '@/services/telegram/client'
+import { telegramDialogsGateway } from '@/services/telegram/gateway'
 import { useAccountsStore, useUiStore } from '@/stores'
 import type {
   ChatArchiveProgress,
@@ -163,7 +164,7 @@ async function loadChats() {
   error.value = ''
 
   try {
-    const loadedChats = await telegramService.getDialogs()
+    const loadedChats = await telegramDialogsGateway.getDialogs()
     if (requestId !== chatsRequestId || accountsStore.activeAccountId !== accountId) {
       return
     }
@@ -528,14 +529,7 @@ function cancelArchiveDownload() {
 
 <template>
   <div class="max-w-6xl mx-auto py-8 px-4 space-y-6">
-    <header>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-        {{ t('llmExport.title') }}
-      </h1>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-        {{ t('llmExport.description') }}
-      </p>
-    </header>
+    <ToolHeader tool="llm-export" :title="t('llmExport.title')" :subtitle="t('llmExport.description')" />
 
     <PersistenceNotice />
 

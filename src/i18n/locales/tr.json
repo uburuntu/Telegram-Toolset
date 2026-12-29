@@ -29,7 +29,7 @@
   "chatSelector": {
     "title": "Sohbetleri seç",
     "search": "Sohbetlerde ara",
-    "searchPlaceholder": "Ada veya kullanıcı adına göre ara...",
+    "searchPlaceholder": "Ad veya kullanıcı adı",
     "chatTypes": "Sohbet türleri",
     "moreFilters": "Daha fazla filtre",
     "publicOnly": "Yalnızca herkese açık sohbetler",
@@ -65,33 +65,28 @@
     }
   },
   "landing": {
-    "title": "Telegram Gelişmiş Araç Seti",
-    "subtitle": "Resmi uygulamalarda bulunmayan Telegram için gelişmiş özellikler. %100 cihaz üzerinde, açık kaynaklı ve gizlilik odaklı.",
-    "welcome": "Hoş Geldiniz!",
-    "welcomeText": "Başlamak için aşağıdaki herhangi bir araca tıklayın. Telegram hesabınızı bağlamanız istenecektir.",
-    "accountsConnected": "{count} hesap bağlı",
-    "switchAccountHint": "Kullanmak için {type} hesabına geçin",
-    "addAccountHint": "Kullanmak için bir {type} ekleyin",
+    "title": "Telegram araçlarınız",
+    "subtitle": "Mesajları, kanalları ve yedekleri tek bir yerden yönetin.",
+    "local": "Tarayıcınızda çalışır",
+    "openSource": "Açık kaynak",
+    "noTracking": "Takip yok",
+    "connect": "Hesap bağla",
+    "allTools": "Tüm araçlar",
+    "favorites": "Favoriler",
+    "favorite": "“{tool}” aracını favorilere ekle",
+    "emptyFavorites": "Bir aracı buraya eklemek için yanındaki yıldızı seçin.",
+    "search": "Araç ara",
+    "grid": "Izgara görünümü",
+    "list": "Liste görünümü",
+    "light": "Açık moda geç",
+    "dark": "Koyu moda geç",
+    "contribute": "Katkıda bulun",
+    "loadFailed": "Hesap araçları yüklenemedi.",
+    "language": "Dil",
+    "switchAccountHint": "Hesap değiştirin ({type})",
+    "addAccountHint": "Hesap ekleyin ({type})",
     "userAccountType": "kullanıcı hesabı",
-    "botTokenType": "bot tokeni",
-    "contributeCard": {
-      "name": "Aracınızı Ekleyin",
-      "description": "Bir fikriniz mi var? Bu projeye yeni bir modül ekleyerek katkıda bulunun"
-    },
-    "features": {
-      "private": {
-        "title": "%100 Özel",
-        "text": "Her şey tarayıcınızda çalışır. Sunucu yok, izleme yok, veri toplama yok."
-      },
-      "localStorage": {
-        "title": "Yerel Depolama",
-        "text": "Verileriniz tarayıcınızda saklanır. İstediğiniz zaman ZIP dosyası olarak dışa aktarın."
-      },
-      "openSource": {
-        "title": "Açık Kaynak",
-        "text": "Tamamen şeffaf. Kodu inceleyin, denetleyin veya katkıda bulunun."
-      }
-    }
+    "botTokenType": "bot tokeni"
   },
   "accounts": {
     "notLoggedIn": "Giriş yapılmadı",
@@ -130,7 +125,7 @@
     "enterValidToken": "Geçerli bir token girin",
     "accountAdded": "Hesap Eklendi!",
     "redirecting": "Yönlendiriliyor...",
-    "privacyNote": "Kimlik bilgileriniz tarayıcınızda yerel olarak saklanır ve asla herhangi bir sunucuya gönderilmez.",
+    "privacyNote": "Giriş bilgileriniz bu tarayıcıda şifrelenir. Uygulama doğrudan Telegram’a bağlanır.",
     "continue": "Devam Et",
     "back": "Geri",
     "botTokenTab": "Bot Tokeni",
@@ -194,7 +189,7 @@
     },
     "success": "Hesap Eklendi!",
     "redirecting": "Yönlendiriliyor...",
-    "privacyNote": "Kimlik bilgileriniz tarayıcınızda yerel olarak saklanır ve asla herhangi bir sunucuya gönderilmez.",
+    "privacyNote": "Giriş bilgileriniz bu tarayıcıda şifrelenir. Uygulama doğrudan Telegram’a bağlanır.",
     "validation": {
       "apiId": "API ID pozitif bir sayı olmalıdır",
       "apiHash": "API Hash en az 10 karakter olmalıdır",
@@ -336,6 +331,10 @@
     "subscriptions": {
       "name": "Kanal abonelikleri",
       "description": "Kanalları bulun ve bir veya daha fazla aboneliği tek seferde iptal edin"
+    },
+    "backups": {
+      "name": "Yedekler",
+      "description": "Bu tarayıcıda kayıtlı dışa aktarım dosyalarını inceleyin ve indirin."
     },
     "deleteTrace": {
       "name": "Mesajlarımı Sil",
@@ -523,7 +522,7 @@
     "contentUnavailableHint": "Bu yedeğin verileri tarayıcı tarafından kaldırıldı. Yalnızca özet kaldı — silin ve Telegram'dan yeniden dışa aktarın."
   },
   "privacy": {
-    "footer": "%100 cihaz üzerinde. Hiçbir veri tarayıcınızdan çıkmaz.",
+    "footer": "Doğrudan Telegram’a bağlanır. Takip yok.",
     "viewSource": "Kaynağı Görüntüle",
     "modalTitle": "Gizliliğiniz Önemlidir",
     "modalText": "Bu araç tamamen tarayıcınızda çalışır:",

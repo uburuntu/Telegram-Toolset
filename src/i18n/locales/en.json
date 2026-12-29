@@ -29,7 +29,7 @@
   "chatSelector": {
     "title": "Select chats",
     "search": "Search chats",
-    "searchPlaceholder": "Search by name or username...",
+    "searchPlaceholder": "Name or username",
     "chatTypes": "Chat types",
     "moreFilters": "More filters",
     "publicOnly": "Public chats only",
@@ -65,33 +65,28 @@
     }
   },
   "landing": {
-    "title": "Telegram Power Toolset",
-    "subtitle": "Advanced features for Telegram that aren't available in official apps. 100% on-device, open source, and privacy-focused.",
-    "welcome": "Welcome!",
-    "welcomeText": "Click on any tool below to get started. You'll be prompted to connect your Telegram account.",
-    "accountsConnected": "{count} account | {count} accounts connected",
-    "switchAccountHint": "Switch to a {type} account to use",
-    "addAccountHint": "Add a {type} to use",
+    "title": "Your Telegram toolkit",
+    "subtitle": "Manage messages, channels, and backups in one place.",
+    "local": "Runs in your browser",
+    "openSource": "Open source",
+    "noTracking": "No tracking",
+    "connect": "Connect account",
+    "allTools": "All tools",
+    "favorites": "Favorites",
+    "favorite": "Favorite {tool}",
+    "emptyFavorites": "Select the star on a tool to add it here.",
+    "search": "Search tools",
+    "grid": "Grid view",
+    "list": "List view",
+    "light": "Switch to light mode",
+    "dark": "Switch to dark mode",
+    "contribute": "Contribute",
+    "loadFailed": "Could not load the account tools.",
+    "language": "Language",
+    "switchAccountHint": "Switch to a {type} to use this tool",
+    "addAccountHint": "Add a {type} to use this tool",
     "userAccountType": "user account",
-    "botTokenType": "bot token",
-    "contributeCard": {
-      "name": "Add Your Tool",
-      "description": "Have an idea? Contribute a new module to this project"
-    },
-    "features": {
-      "private": {
-        "title": "100% Private",
-        "text": "Everything runs in your browser. No servers, no tracking, no data collection."
-      },
-      "localStorage": {
-        "title": "Local Storage",
-        "text": "Your data is stored in your browser. Export anytime as ZIP files."
-      },
-      "openSource": {
-        "title": "Open Source",
-        "text": "Fully transparent. Review, audit, or contribute to the code."
-      }
-    }
+    "botTokenType": "bot token"
   },
   "accounts": {
     "notLoggedIn": "Not logged in",
@@ -137,7 +132,7 @@
     "enterValidToken": "Enter a valid token",
     "accountAdded": "Account Added!",
     "redirecting": "Redirecting...",
-    "privacyNote": "Your credentials are stored locally in your browser and never sent to any server.",
+    "privacyNote": "Your sign-in details are encrypted in this browser. The app connects directly to Telegram.",
     "continue": "Continue",
     "back": "Back",
     "botTokenTab": "Bot Token",
@@ -214,7 +209,7 @@
     "success": "Account Added!",
     "reloginSuccess": "Account reconnected.",
     "redirecting": "Redirecting...",
-    "privacyNote": "Your credentials are stored locally in your browser and never sent to any server."
+    "privacyNote": "Your sign-in details are encrypted in this browser. The app connects directly to Telegram."
   },
   "errors": {
     "unexpected": {
@@ -319,31 +314,35 @@
   "modules": {
     "accountInfo": {
       "name": "Account Info",
-      "description": "View your account profile, settings, and capabilities"
+      "description": "Check your profile, security, and active sessions."
     },
     "exportDeleted": {
       "name": "Export Deleted Messages",
-      "description": "Save deleted messages from channels/groups you admin"
+      "description": "Save deleted messages from the admin log."
     },
     "resend": {
       "name": "Resend Messages",
-      "description": "Re-send previously exported messages to any chat"
+      "description": "Send exported messages to a chat of your choice."
     },
     "scheduled": {
       "name": "Scheduled Messages",
-      "description": "Manage your scheduled messages"
+      "description": "Manage scheduled messages across chats."
     },
     "subscriptions": {
       "name": "Channel Subscriptions",
-      "description": "Find channels and unsubscribe from one or several at once"
+      "description": "Review your channels and leave several at once."
+    },
+    "backups": {
+      "name": "Backups",
+      "description": "Browse and download exports saved in this browser."
     },
     "deleteTrace": {
       "name": "Delete My Messages",
-      "description": "Find and remove messages you sent in selected chats"
+      "description": "Find and delete your messages in selected chats."
     },
     "llmExport": {
       "name": "LLM Context Export",
-      "description": "Export chat history formatted for AI assistants"
+      "description": "Export chat history for use with AI assistants."
     }
   },
   "accountInfo": {
@@ -523,7 +522,7 @@
     "contentUnavailableHint": "This backup's data was removed by the browser. Only the summary remains — delete it and export again from Telegram."
   },
   "privacy": {
-    "footer": "100% on-device. No data leaves your browser.",
+    "footer": "Connects directly to Telegram. No tracking.",
     "viewSource": "View Source",
     "modalTitle": "Your Privacy Matters",
     "modalText": "This tool runs entirely in your browser:",

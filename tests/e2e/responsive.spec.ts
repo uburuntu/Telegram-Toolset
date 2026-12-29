@@ -1,13 +1,6 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Responsive Layout', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/')
-    await page.evaluate(() => {
-      localStorage.clear()
-    })
-  })
-
   test.describe('Desktop viewport', () => {
     test.use({ viewport: { width: 1280, height: 720 } })
 
@@ -15,7 +8,7 @@ test.describe('Responsive Layout', () => {
       await page.goto('/')
 
       // Header should be visible with full title
-      await expect(page.getByRole('heading', { name: 'Telegram Power Toolset' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Your Telegram toolkit' })).toBeVisible()
     })
 
     test('should show module cards in grid', async ({ page }) => {
@@ -33,23 +26,22 @@ test.describe('Responsive Layout', () => {
     test('should show landing page on mobile', async ({ page }) => {
       await page.goto('/')
 
-      await expect(page.getByRole('heading', { name: 'Telegram Power Toolset' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Your Telegram toolkit' })).toBeVisible()
     })
 
     test('should have proper layout on mobile', async ({ page }) => {
       await page.goto('/')
 
       // Wait for content to load
-      await expect(page.getByRole('heading', { name: 'Telegram Power Toolset' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Your Telegram toolkit' })).toBeVisible()
 
       // Main content should fit within viewport
-      const main = page.locator('.max-w-5xl')
-      const box = await main.boundingBox()
-
-      expect(box).not.toBeNull()
-      if (box) {
-        expect(box.width).toBeLessThanOrEqual(375)
-      }
+      const overflow = await page.evaluate(() => {
+        const root = document.documentElement
+        return root.scrollWidth - root.clientWidth
+      })
+      expect(overflow).toBeLessThanOrEqual(0)
+      await expect(page.getByRole('listitem')).toHaveCount(8)
     })
 
     test('should open login modal on mobile', async ({ page }) => {
@@ -67,7 +59,7 @@ test.describe('Responsive Layout', () => {
     test('should handle tablet size gracefully', async ({ page }) => {
       await page.goto('/')
 
-      await expect(page.getByRole('heading', { name: 'Telegram Power Toolset' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Your Telegram toolkit' })).toBeVisible()
       await expect(page.getByText('Account Info')).toBeVisible()
     })
   })

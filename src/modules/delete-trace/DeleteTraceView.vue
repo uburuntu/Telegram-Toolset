@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FloodWaitIndicator from '@/components/common/FloodWaitIndicator.vue'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import ChatSelector from '@/components/telegram/ChatSelector.vue'
 import type { ChatSelectorConfig } from '@/components/telegram/chat-selector'
 import { useFloodWait } from '@/composables'
@@ -400,14 +401,7 @@ function outcomeClass(status: DeliveryOutcome): string {
 
 <template>
   <div class="max-w-4xl mx-auto py-8 px-4">
-    <header class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-        {{ t('deleteTrace.title') }}
-      </h1>
-      <p class="text-sm text-gray-600 dark:text-gray-400">
-        {{ t('deleteTrace.description') }}
-      </p>
-    </header>
+    <ToolHeader tool="delete-trace" :title="t('deleteTrace.title')" :subtitle="t('deleteTrace.description')" />
 
     <div
       v-if="error"

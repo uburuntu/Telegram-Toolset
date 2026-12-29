@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import ChatSelector from '@/components/telegram/ChatSelector.vue'
 import type { ChatSelectorConfig } from '@/components/telegram/chat-selector'
 import { createJobContext } from '@/services/jobs/job-context'
@@ -27,7 +28,7 @@ const { t } = useI18n()
 const accounts = useAccountsStore()
 const jobs = useJobsStore()
 const step = ref<'select' | 'review' | 'running' | 'results'>('select')
-const heading = ref<HTMLElement>()
+const heading = ref<{ focus(): void }>()
 const loading = ref(false)
 const error = ref('')
 const channels = shallowRef<ChannelSubscription[]>([])
@@ -223,14 +224,7 @@ function cancel() {
 
 <template>
   <div class="max-w-3xl mx-auto py-8 px-4 text-gray-900 dark:text-white">
-    <header class="mb-6">
-      <h1 ref="heading" tabindex="-1" class="text-2xl font-bold mb-2">
-        {{ t('modules.subscriptions.name') }}
-      </h1>
-      <p v-if="step === 'select' && !activeJob" class="text-sm text-gray-600 dark:text-gray-400">
-        {{ t('subscriptions.description') }}
-      </p>
-    </header>
+    <ToolHeader ref="heading" tool="subscriptions" :title="t('modules.subscriptions.name')" :subtitle="step === 'select' && !activeJob ? t('subscriptions.description') : undefined" />
 
     <section v-if="activeJob || step === 'running'" class="space-y-4">
       <p role="status" class="text-sm">

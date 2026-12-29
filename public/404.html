@@ -2,12 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Telegram Power Toolset</title>
+    <title>Telegram Toolset</title>
     <script>
       // SPA redirect for GitHub Pages
       // Preserves the path for Vue Router to handle
       const path = window.location.pathname + window.location.search + window.location.hash
-      sessionStorage.setItem('redirect', path)
+      try { sessionStorage.setItem('redirect', path) } catch {}
       window.location.replace('/')
     </script>
   </head>

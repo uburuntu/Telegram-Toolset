@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Telegram Toolset</title>
+    <!-- Match the saved appearance before the first paint. -->
+    <script>
+      let theme
+      try { theme = localStorage.getItem('app_theme') } catch {}
+      const root = document.documentElement
+      const override = theme === 'dark' || theme === 'light'
+      root.toggleAttribute('data-theme-override', override)
+      root.classList.toggle('dark', override ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+    </script>
 
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -15,7 +24,7 @@
     />
     <meta
       name="keywords"
-      content="Telegram, MTProto, GramJS, deleted messages, scheduled messages, export, local-first, open source, privacy"
+      content="Telegram, MTProto, mtcute, deleted messages, scheduled messages, export, local-first, open source, privacy"
     />
     <meta name="author" content="rmbk" />
     <meta name="theme-color" content="#2563eb" />
@@ -25,7 +34,7 @@
     <meta property="og:title" content="Telegram Toolset" />
     <meta
       property="og:description"
-      content="Useful Telegram tools, all in one place. One login, a growing toolbox, and no application backend or tracking."
+      content="Manage messages, channels, and backups in one place. Runs in your browser with no tracking."
     />
     <meta property="og:url" content="https://telegram-toolset.rmbk.me" />
     <meta property="og:site_name" content="Telegram Toolset" />
@@ -34,7 +43,7 @@
     <meta property="og:image:height" content="1280" />
     <meta
       property="og:image:alt"
-      content="Telegram Toolset - useful Telegram tools, all in one place"
+      content="Telegram Toolset — Manage messages, channels, and backups in one place."
     />
 
     <!-- Twitter Card -->
@@ -42,21 +51,25 @@
     <meta name="twitter:title" content="Telegram Toolset" />
     <meta
       name="twitter:description"
-      content="Useful Telegram tools, all in one place. One login, a growing toolbox, and no application backend or tracking."
+      content="Manage messages, channels, and backups in one place. Runs in your browser with no tracking."
     />
     <meta name="twitter:image" content="https://telegram-toolset.rmbk.me/social-preview.png" />
     <meta
       name="twitter:image:alt"
-      content="Telegram Toolset - useful Telegram tools, all in one place"
+      content="Telegram Toolset — Manage messages, channels, and backups in one place."
     />
 
     <!-- SPA redirect handler for GitHub Pages -->
     <script>
       (function() {
-        const redirect = sessionStorage.getItem('redirect')
-        if (redirect) {
-          sessionStorage.removeItem('redirect')
-          history.replaceState(null, '', redirect)
+        try {
+          const redirect = sessionStorage.getItem('redirect')
+          if (redirect) {
+            sessionStorage.removeItem('redirect')
+            history.replaceState(null, '', redirect)
+          }
+        } catch {
+          // Storage can be unavailable in a restricted browser.
         }
       })()
     </script>

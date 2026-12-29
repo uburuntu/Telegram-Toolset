@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bot,
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  LoaderCircle,
+  ShieldCheck,
+  UserRound,
+  X,
+} from '@lucide/vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -72,10 +84,14 @@ const step = ref<LoginStep>(getInitialStep())
 const pendingSubmissionStep = ref<LoginStep | null>(null)
 const availableAuthInputStage = ref<RecoverableAuthStage | null>(null)
 const error = ref('')
+const successKey = ref<'auth.success' | 'auth.reloginSuccess'>('auth.success')
 let successCloseTimer: ReturnType<typeof setTimeout> | null = null
-const dialogRef = ref<HTMLElement | null>(null)
+const dialogRef = ref<HTMLDialogElement | null>(null)
+const savedCredentialsRef = ref<HTMLButtonElement | null>(null)
+const invalidCredential = ref<'apiId' | 'apiHash' | null>(null)
 const closeButtonRef = ref<HTMLButtonElement | null>(null)
 const apiIdInputRef = ref<HTMLInputElement | null>(null)
+const apiHashInputRef = ref<HTMLInputElement | null>(null)
 const phoneInputRef = ref<HTMLInputElement | null>(null)
 const codeInputRef = ref<HTMLInputElement | null>(null)
 const passwordInputRef = ref<HTMLInputElement | null>(null)
@@ -93,7 +109,6 @@ const passwordHint = ref<string | undefined>(undefined)
 
 // Bot fields
 const botToken = ref('')
-const botTokenDisplay = ref('') // Input value; visual masking is provided by type="password".
 const botInfo = ref<BotApiUser | null>(null)
 const isValidatingToken = ref(false)
 const tokenValidated = ref(false)
@@ -134,13 +149,59 @@ const canSwitchTabs = computed(() => {
     step.value === 'token'
   )
 })
-const isSubmittingPhone = computed(() => pendingSubmissionStep.value === 'phone')
-const isSubmittingCode = computed(() => pendingSubmissionStep.value === 'code')
-const isSubmittingPassword = computed(() => pendingSubmissionStep.value === 'password')
-const isSubmittingBot = computed(() => pendingSubmissionStep.value === 'token')
 const isBusy = computed(() => pendingSubmissionStep.value !== null)
 const isCodePromptReady = computed(() => availableAuthInputStage.value === 'code')
 const isPasswordPromptReady = computed(() => availableAuthInputStage.value === 'password')
+const canGoBack = computed(
+  () =>
+    (step.value === 'credentials' && accountsStore.apiCredentials) ||
+    step.value === 'phone' ||
+    step.value === 'code' ||
+    step.value === 'password',
+)
+const submitDisabled = computed(
+  () =>
+    isBusy.value ||
+    (step.value === 'code' && !isCodePromptReady.value) ||
+    (step.value === 'password' && !isPasswordPromptReady.value) ||
+    (step.value === 'token' && !tokenValidated.value),
+)
+const submitLabel = computed(() => {
+  switch (step.value) {
+    case 'phone':
+      return t(isBusy.value ? 'auth.phone.sending' : 'auth.phone.sendCode')
+    case 'code':
+      return t(isBusy.value ? 'auth.code.verifying' : 'auth.code.verify')
+    case 'password':
+      return t(isBusy.value ? 'auth.password.signingIn' : 'auth.password.signIn')
+    case 'token':
+      if (isValidatingToken.value) return t('auth.bot.validating')
+      if (isBusy.value) return t(existingBotAccount.value ? 'auth.bot.updating' : 'accounts.adding')
+      if (botToken.value && !tokenValidated.value) return t('accounts.enterValidToken')
+      return t(existingBotAccount.value ? 'auth.bot.update' : 'auth.bot.addBot')
+    default:
+      return t('accounts.continue')
+  }
+})
+
+async function submitStep(): Promise<void> {
+  // Ignore repeated Enter presses during an in-flight request.
+  if (submitDisabled.value) return
+
+  switch (step.value) {
+    case 'credentials':
+      return handleCredentialsSubmit()
+    case 'phone':
+      return handlePhoneSubmit()
+    case 'code':
+      return handleCodeSubmit()
+    case 'password':
+      return handlePasswordSubmit()
+    case 'token':
+      return handleBotTokenSubmit()
+  }
+}
+
 const currentErrorId = computed(() => {
   switch (step.value) {
     case 'credentials':
@@ -162,10 +223,15 @@ const currentErrorId = computed(() => {
 watch(activeTab, () => {
   resetForm()
 })
-watch([activeTab, step], async () => {
-  await nextTick()
-  focusPrimaryControl()
-})
+watch(
+  [activeTab, step, isBusy],
+  () => {
+    // Disabled controls lose focus. Keep Escape usable, then return to the field on retry.
+    if (isBusy.value) dialogRef.value?.focus()
+    else focusPrimaryControl()
+  },
+  { flush: 'post' },
+)
 
 function resetForm(): void {
   invalidateUserAuth()
@@ -178,6 +244,7 @@ function resetForm(): void {
   pendingSubmissionStep.value = null
   availableAuthInputStage.value = null
   error.value = ''
+  invalidCredential.value = null
   apiId.value = ''
   apiHash.value = ''
   phone.value = ''
@@ -185,7 +252,6 @@ function resetForm(): void {
   password.value = ''
   passwordHint.value = undefined
   botToken.value = ''
-  botTokenDisplay.value = ''
   botInfo.value = null
   tokenValidated.value = false
   existingBotAccount.value = null
@@ -237,9 +303,14 @@ function trackAccountPersistence<T>(persistence: Promise<T>): Promise<T> {
   return trackedPersistence
 }
 
-function buildDescribedBy(...ids: Array<string | undefined>): string | undefined {
-  const value = ids.filter(Boolean).join(' ')
-  return value || undefined
+function fieldAttributes(credential?: 'apiId' | 'apiHash', hint?: string) {
+  const invalid = error.value && (!credential || invalidCredential.value === credential)
+  const errorId = invalid ? currentErrorId.value : undefined
+  return {
+    'aria-invalid': invalid ? 'true' : undefined,
+    'aria-describedby': [hint, errorId].filter(Boolean).join(' ') || undefined,
+    'aria-errormessage': errorId,
+  } as const
 }
 
 function getFocusableElements(): HTMLElement[] {
@@ -264,8 +335,10 @@ function getPrimaryFocusTarget(): HTMLElement | null {
   }
 
   switch (step.value) {
+    case 'credentials-choice':
+      return savedCredentialsRef.value
     case 'credentials':
-      return apiIdInputRef.value ?? closeButtonRef.value ?? dialogRef.value
+      return invalidCredential.value === 'apiHash' ? apiHashInputRef.value : apiIdInputRef.value
     case 'phone':
       return phoneInputRef.value ?? closeButtonRef.value ?? dialogRef.value
     case 'code':
@@ -506,17 +579,12 @@ async function observeUserAuth(
     accountsStore.markAccountSessionReady(accountId)
     accountsStore.setActiveAccount(accountId)
     pendingSubmissionStep.value = null
+    successKey.value = successMessageKey
     step.value = 'success'
     uiStore.showToast('success', t(successMessageKey))
 
     clearSuccessCloseTimer()
-    successCloseTimer = setTimeout(() => {
-      void handleClose().then(() => {
-        if (props.targetRoute) {
-          return router.push(props.targetRoute)
-        }
-      })
-    }, 1000)
+    successCloseTimer = setTimeout(() => void handleClose(), 1000)
     invalidateUserAuth()
   } catch (authError) {
     if (
@@ -556,16 +624,23 @@ function clearSuccessCloseTimer(): void {
 onMounted(async () => {
   previousFocusedElement =
     document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const dialog = dialogRef.value
+  if (dialog?.isConnected && typeof dialog.showModal === 'function') {
+    dialog.showModal()
+  } else if (dialog) {
+    dialog.open = true
+  }
   await nextTick()
   focusPrimaryControl()
 })
 
 onUnmounted(() => {
+  const interrupted = isModalActive && step.value !== 'success'
   isModalActive = false
   invalidateUserAuth()
   invalidateBotTokenValidation()
   clearSuccessCloseTimer()
-  if (step.value !== 'success') {
+  if (interrupted) {
     void telegramService.abortCurrentUserAuth().finally(() => {
       completeUserSessionTransition()
     })
@@ -580,16 +655,12 @@ async function handleTokenInput(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
   const value = input.value
 
-  // Store the real token
-  botToken.value = value
-
   // The password input handles visual masking; keep the real value so edits remain valid.
+  botToken.value = value
   if (isValidTokenFormat(value)) {
-    botTokenDisplay.value = value
     await validateBotToken(value)
   } else {
     invalidateBotTokenValidation()
-    botTokenDisplay.value = value
     error.value = ''
     tokenValidated.value = false
     botInfo.value = null
@@ -604,7 +675,6 @@ async function handleTokenPaste(event: ClipboardEvent): Promise<void> {
   if (isValidTokenFormat(pastedText)) {
     event.preventDefault()
     botToken.value = pastedText
-    botTokenDisplay.value = pastedText
     await validateBotToken(pastedText)
   }
 }
@@ -661,15 +731,19 @@ function useSavedCredentials(): void {
 function handleCredentialsSubmit(): void {
   error.value = ''
 
-  const id = parseInt(apiId.value, 10)
-  const submittedApiHash = apiHash.value
-  if (Number.isNaN(id) || id <= 0) {
+  invalidCredential.value = null
+  const id = Number(apiId.value)
+  if (!/^\d+$/.test(apiId.value) || !Number.isSafeInteger(id) || id <= 0) {
+    invalidCredential.value = 'apiId'
     error.value = t('auth.validation.apiId')
+    focusPrimaryControl()
     return
   }
 
-  if (!submittedApiHash || submittedApiHash.length < 10) {
+  if (apiHash.value.length < 10) {
+    invalidCredential.value = 'apiHash'
     error.value = t('auth.validation.apiHash')
+    focusPrimaryControl()
     return
   }
 
@@ -751,17 +825,15 @@ async function handlePhoneSubmit(): Promise<void> {
       },
     })
 
+    // Keep Send Code disabled until Telegram requests the next input or settles the login.
     userAuthPromise.value = pendingAuth
     void observeUserAuth(pendingAuth, attemptId, submittedPhone)
   } catch (e) {
     if (isModalActive && attemptId === userAuthAttemptId) {
+      pendingSubmissionStep.value = null
       error.value = e instanceof Error ? e.message : t('auth.errors.sendCodeFailed')
     }
     completeUserSessionTransition()
-  } finally {
-    if (pendingSubmissionStep.value === 'phone') {
-      pendingSubmissionStep.value = null
-    }
   }
 }
 
@@ -879,13 +951,7 @@ async function handleBotTokenSubmit(): Promise<void> {
     uiStore.showToast('success', t('auth.success'))
 
     clearSuccessCloseTimer()
-    successCloseTimer = setTimeout(() => {
-      void handleClose().then(() => {
-        if (props.targetRoute) {
-          return router.push(props.targetRoute)
-        }
-      })
-    }, 1000)
+    successCloseTimer = setTimeout(() => void handleClose(), 1000)
   } catch (e) {
     if (isModalActive && submissionId === botValidationRequestId) {
       error.value = e instanceof Error ? e.message : t('auth.errors.addBotFailed')
@@ -921,6 +987,7 @@ async function closeModal(): Promise<void> {
   }
   completeUserSessionTransition()
   emit('close')
+  if (didAuthenticate && props.targetRoute) await router.push(props.targetRoute)
 }
 
 function handleClose(): Promise<void> {
@@ -937,6 +1004,7 @@ function goBack(): void {
   }
 
   error.value = ''
+  invalidCredential.value = null
   if (step.value === 'credentials') {
     // If we have stored creds, go back to choice screen
     if (accountsStore.apiCredentials) {
@@ -955,553 +1023,308 @@ function goBack(): void {
     restartUserAuthFlow()
   }
 }
+const fieldClass =
+  'mt-1.5 w-full rounded border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none aria-invalid:border-red-500 disabled:opacity-60 sm:text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white'
+const labelClass = 'block text-sm font-medium text-gray-800 dark:text-gray-200'
+const primaryClass =
+  'flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-100 hover:bg-blue-700 disabled:opacity-60'
+const accountOptions = [
+  { value: 'user', label: 'accounts.userAccount', icon: UserRound },
+  { value: 'bot', label: 'accounts.botTokenTab', icon: Bot },
+] as const
 </script>
 
 <template>
-  <div
-    class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+  <dialog
+    ref="dialogRef"
+    role="dialog"
+    aria-modal="true"
+    :aria-labelledby="dialogTitleId"
+    @keydown="handleDialogKeydown"
+    @cancel.prevent="handleClose"
     @click.self="handleClose"
+    class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-full max-w-[min(28rem,100%-2rem)] overflow-y-auto overscroll-contain rounded-xl bg-white p-0 text-gray-900 shadow-lg outline-none backdrop:bg-gray-950/45 dark:bg-gray-900 dark:text-white"
   >
-    <div
-      ref="dialogRef"
-      role="dialog"
-      aria-modal="true"
-      :aria-labelledby="dialogTitleId"
-      tabindex="-1"
-      @keydown="handleDialogKeydown"
-      class="bg-white dark:bg-gray-900 rounded-xl shadow-lg max-w-md w-full p-6 max-h-[90vh] overflow-y-auto"
-    >
-      <!-- Header -->
-      <div class="flex items-center justify-between mb-5">
-        <h2 :id="dialogTitleId" class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="p-5 sm:p-6 wrap-break-word">
+      <div class="mb-5 flex items-center justify-between gap-3">
+        <h2 :id="dialogTitleId" class="text-xl font-semibold tracking-tight">
           {{ dialogTitle }}
         </h2>
         <button
           ref="closeButtonRef"
           @click="handleClose"
           :aria-label="t('common.close')"
-          class="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
         >
-          ✕
+          <X :size="20" />
         </button>
       </div>
 
       <div
-        v-if="replacementUserAccount && activeTab === 'user' && step !== 'success'"
-        class="mb-4 p-3 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30"
+        v-if="replacementUserAccount && step !== 'success'"
+        class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100"
       >
-        <p class="text-sm font-medium text-amber-900 dark:text-amber-100">
+        <p class="text-sm font-medium">
           {{ t('auth.reloginAccountTitle', { name: replacementAccountLabel }) }}
         </p>
-        <p class="mt-1 text-xs text-amber-800 dark:text-amber-200">
-          {{ t('auth.reloginAccountDescription') }}
+        <p class="mt-1 text-xs">{{ t('auth.reloginAccountDescription') }}</p>
+      </div>
+
+      <div
+        v-if="canSwitchTabs"
+        role="group"
+        :aria-label="t('accountInfo.accountType')"
+        class="mb-5 flex gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800"
+      >
+        <button
+          v-for="option in accountOptions"
+          :key="option.value"
+          :data-testid="'tab-' + option.value"
+          :aria-pressed="activeTab === option.value"
+          :disabled="isBusy"
+          @click="activeTab = option.value"
+          class="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-1 py-2 text-sm font-medium text-gray-600 transition-colors duration-100 hover:text-gray-900 aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-sm disabled:opacity-60 dark:text-gray-300 dark:hover:text-white dark:aria-pressed:bg-gray-700 dark:aria-pressed:text-blue-300"
+        >
+          <component :is="option.icon" :size="17" class="shrink-0" />
+          {{ t(option.label) }}
+        </button>
+      </div>
+
+      <div v-if="step === 'success'" role="status" class="space-y-2 py-4">
+        <CircleCheck :size="32" class="text-green-600 dark:text-green-400" />
+        <h3 class="text-lg font-semibold">
+          {{ t(successKey) }}
+        </h3>
+        <p v-if="targetRoute" class="text-sm text-gray-600 dark:text-gray-400">
+          {{ t('auth.redirecting') }}
         </p>
       </div>
 
-      <!-- Tabs -->
-      <div
-        v-if="canSwitchTabs && step !== 'success'"
-        class="flex mb-5 gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg"
-      >
-          <button
-            data-testid="tab-user"
-            @click="activeTab = 'user'"
-            :disabled="isBusy"
-            :class="[
-              'flex-1 py-2 text-sm font-medium rounded-md transition-all duration-100 disabled:opacity-50',
-              activeTab === 'user'
-                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300',
-          ]"
-        >
-          👤 {{ t('accounts.userAccount') }}
+      <template v-else-if="step === 'credentials-choice'">
+        <h3 class="font-semibold">{{ t('auth.apiCredentials.found') }}</h3>
+        <p class="mb-5 mt-1 text-sm text-gray-600 dark:text-gray-400">
+          {{ t('auth.apiCredentials.foundDescription') }}
+        </p>
+        <button ref="savedCredentialsRef" @click="useSavedCredentials" :class="primaryClass">
+          {{ t('auth.apiCredentials.useSaved') }}
+          <ArrowRight :size="16" class="rtl:rotate-180 shrink-0" />
         </button>
         <button
-          data-testid="tab-bot"
-          @click="activeTab = 'bot'"
-          :disabled="isBusy"
-          :class="[
-            'flex-1 py-2 text-sm font-medium rounded-md transition-all duration-100 disabled:opacity-50',
-            activeTab === 'bot'
-              ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-              : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300',
-          ]"
+          @click="step = 'credentials'"
+          class="mt-2 w-full rounded-md border border-gray-200 p-2.5 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
         >
-          🤖 {{ t('accounts.botTokenTab') }}
+          {{ t('auth.apiCredentials.enterNew') }}
         </button>
-      </div>
-
-      <!-- User Account Flow -->
-      <template v-if="activeTab === 'user'">
-        <!-- Step 0: Credentials Choice (when saved creds exist) -->
-        <template v-if="step === 'credentials-choice'">
-          <div
-            class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded text-sm"
-          >
-            <p class="text-blue-800 dark:text-blue-300 mb-2">
-              <strong>{{ t('auth.apiCredentials.found') }}</strong>
-            </p>
-            <p class="text-blue-700 dark:text-blue-400 text-xs">
-              {{ t('auth.apiCredentials.foundDescription') }}
-            </p>
-          </div>
-
-          <div class="space-y-3">
-            <!-- Use saved credentials -->
-            <button
-              @click="useSavedCredentials"
-              class="w-full p-3 text-left rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors duration-100"
-            >
-              <div class="flex items-center gap-3">
-                <div
-                  class="w-8 h-8 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-blue-600"
-                >
-                  ✓
-                </div>
-                <div>
-                  <p class="font-medium text-gray-900 dark:text-white text-sm">
-                    {{ t('auth.apiCredentials.useSaved') }}
-                  </p>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">
-                    API ID: {{ accountsStore.apiCredentials?.apiId }}
-                  </p>
-                </div>
-              </div>
-            </button>
-
-            <!-- Enter new credentials -->
-            <button
-              @click="step = 'credentials'"
-              class="w-full p-3 text-left rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors duration-100"
-            >
-              <div class="flex items-center gap-3">
-                <div
-                  class="w-8 h-8 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center text-gray-500"
-                >
-                  +
-                </div>
-                <div>
-                  <p class="font-medium text-gray-900 dark:text-white text-sm">
-                    {{ t('auth.apiCredentials.enterNew') }}
-                  </p>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">
-                    {{ t('auth.apiCredentials.enterNewDescription') }}
-                  </p>
-                </div>
-              </div>
-            </button>
-          </div>
-        </template>
-
-        <!-- Step 1: API Credentials -->
-        <template v-else-if="step === 'credentials'">
-          <button
-            v-if="accountsStore.apiCredentials"
-            @click="goBack"
-            :disabled="isBusy"
-            class="text-sm text-gray-500 hover:text-gray-700 mb-3 transition-colors duration-100"
-          >
-            ← {{ t('accounts.back') }}
-          </button>
-
-          <!-- API Explanation -->
-          <div
-            class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded text-sm"
-          >
-            <p class="text-blue-800 dark:text-blue-300 mb-2">
-              <strong>{{ t('auth.apiCredentials.title') }}</strong>
-            </p>
-            <p class="text-blue-700 dark:text-blue-400 text-xs">
-              {{ t('auth.apiCredentials.description') }}
-              <a href="https://my.telegram.org/auth" target="_blank" class="underline"
-                rel="noopener noreferrer"
-                >my.telegram.org</a
-              >.
-            </p>
-          </div>
-
-          <form @submit.prevent="handleCredentialsSubmit" class="space-y-3" :aria-busy="isBusy">
-            <div>
-              <label
-                :for="apiIdInputId"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >{{ t('auth.apiCredentials.apiId') }}</label
-              >
-              <input
-                :id="apiIdInputId"
-                ref="apiIdInputRef"
-                v-model="apiId"
-                type="text"
-                inputmode="numeric"
-                :disabled="isBusy"
-                placeholder="123456"
-                spellcheck="false"
-                autocomplete="off"
-                :aria-invalid="error ? 'true' : undefined"
-                :aria-describedby="error ? currentErrorId : undefined"
-                :aria-errormessage="error ? currentErrorId : undefined"
-                class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100"
-                required
-              />
-            </div>
-            <div>
-              <label
-                :for="apiHashInputId"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >{{ t('auth.apiCredentials.apiHash') }}</label
-              >
-              <input
-                :id="apiHashInputId"
-                v-model="apiHash"
-                type="password"
-                :disabled="isBusy"
-                placeholder="0123456789abcdef..."
-                spellcheck="false"
-                autocomplete="off"
-                :aria-invalid="error ? 'true' : undefined"
-                :aria-describedby="error ? currentErrorId : undefined"
-                :aria-errormessage="error ? currentErrorId : undefined"
-                class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100"
-                required
-              />
-            </div>
-            <div
-              v-if="error"
-              :id="currentErrorId"
-              class="text-red-600 text-sm"
-              role="alert"
-              aria-live="assertive"
-            >
-              {{ error }}
-            </div>
-            <button
-              type="submit"
-              :disabled="isBusy"
-              class="w-full px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors duration-100"
-            >
-              {{ t('accounts.continue') }}
-            </button>
-          </form>
-        </template>
-
-        <!-- Step 2: Phone -->
-        <template v-else-if="step === 'phone'">
-          <button
-            @click="goBack"
-            :disabled="isBusy"
-            class="text-sm text-gray-500 hover:text-gray-700 mb-3 transition-colors duration-100"
-          >
-            ← {{ t('accounts.back') }}
-          </button>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            {{ t('auth.phone.description') }}
-          </p>
-
-          <form @submit.prevent="handlePhoneSubmit" class="space-y-3" :aria-busy="isBusy">
-            <div>
-              <label
-                :for="phoneInputId"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >{{ t('accounts.phoneNumber') }}</label
-              >
-              <input
-                :id="phoneInputId"
-                ref="phoneInputRef"
-                v-model="phone"
-                type="tel"
-                :readonly="Boolean(replacementUserAccount?.phone)"
-                :disabled="isSubmittingPhone"
-                :placeholder="t('auth.phone.placeholder')"
-                autocomplete="tel"
-                :aria-invalid="error ? 'true' : undefined"
-                :aria-describedby="error ? currentErrorId : undefined"
-                :aria-errormessage="error ? currentErrorId : undefined"
-                class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100"
-                required
-              />
-            </div>
-            <div
-              v-if="error"
-              :id="currentErrorId"
-              class="text-red-600 text-sm"
-              role="alert"
-              aria-live="assertive"
-            >
-              {{ error }}
-            </div>
-            <button
-              type="submit"
-              class="w-full px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors duration-100"
-              :disabled="isSubmittingPhone"
-            >
-              {{ isSubmittingPhone ? t('auth.phone.sending') : t('auth.phone.sendCode') }}
-            </button>
-          </form>
-        </template>
-
-        <!-- Step 3: Code -->
-        <template v-else-if="step === 'code'">
-          <button
-            @click="goBack"
-            :disabled="isBusy"
-            class="text-sm text-gray-500 hover:text-gray-700 mb-3 transition-colors duration-100"
-          >
-            ← {{ t('accounts.back') }}
-          </button>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            {{ t('auth.code.description', { phone }) }}
-          </p>
-
-          <form @submit.prevent="handleCodeSubmit" class="space-y-3" :aria-busy="isBusy">
-            <div>
-              <label
-                :for="codeInputId"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >{{ t('accounts.verificationCode') }}</label
-              >
-              <input
-                :id="codeInputId"
-                ref="codeInputRef"
-                v-model="code"
-                type="text"
-                inputmode="numeric"
-                :disabled="isSubmittingCode"
-                :placeholder="t('auth.code.placeholder')"
-                autocomplete="one-time-code"
-                :aria-invalid="error ? 'true' : undefined"
-                :aria-describedby="error ? currentErrorId : undefined"
-                :aria-errormessage="error ? currentErrorId : undefined"
-                class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-center text-xl tracking-widest focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100"
-                required
-              />
-            </div>
-            <div
-              v-if="error"
-              :id="currentErrorId"
-              class="text-red-600 text-sm"
-              role="alert"
-              aria-live="assertive"
-            >
-              {{ error }}
-            </div>
-            <button
-              type="submit"
-              class="w-full px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors duration-100"
-              :disabled="isSubmittingCode || !isCodePromptReady"
-            >
-              {{ isSubmittingCode ? t('auth.code.verifying') : t('auth.code.verify') }}
-            </button>
-          </form>
-        </template>
-
-        <!-- Step 4: 2FA Password -->
-        <template v-else-if="step === 'password'">
-          <button
-            @click="goBack"
-            :disabled="isBusy"
-            class="text-sm text-gray-500 hover:text-gray-700 mb-3 transition-colors duration-100"
-          >
-            ← {{ t('accounts.back') }}
-          </button>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
-            {{ t('auth.password.description') }}
-          </p>
-
-          <form @submit.prevent="handlePasswordSubmit" class="space-y-3" :aria-busy="isBusy">
-            <div>
-              <label
-                :for="passwordInputId"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >{{ t('accounts.twoFaPassword') }}</label
-              >
-              <p
-                v-if="passwordHint"
-                :id="passwordHintId"
-                class="text-xs text-gray-500 dark:text-gray-400 mb-1"
-              >
-                {{ t('accounts.hint') }}: {{ passwordHint }}
-              </p>
-              <input
-                :id="passwordInputId"
-                ref="passwordInputRef"
-                v-model="password"
-                type="password"
-                :disabled="isSubmittingPassword"
-                :placeholder="t('auth.password.placeholder')"
-                autocomplete="current-password"
-                :aria-invalid="error ? 'true' : undefined"
-                :aria-describedby="buildDescribedBy(passwordHint ? passwordHintId : undefined, error ? currentErrorId : undefined)"
-                :aria-errormessage="error ? currentErrorId : undefined"
-                class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100"
-                required
-              />
-            </div>
-            <div
-              v-if="error"
-              :id="currentErrorId"
-              class="text-red-600 text-sm"
-              role="alert"
-              aria-live="assertive"
-            >
-              {{ error }}
-            </div>
-            <button
-              type="submit"
-              class="w-full px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors duration-100"
-              :disabled="isSubmittingPassword || !isPasswordPromptReady"
-            >
-              {{ isSubmittingPassword ? t('auth.password.signingIn') : t('auth.password.signIn') }}
-            </button>
-          </form>
-        </template>
       </template>
 
-      <!-- Bot Token Flow -->
-      <template v-if="activeTab === 'bot' && step === 'token'">
-        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
-          {{ t('auth.bot.description') }}
-          <a
-            href="https://t.me/BotFather"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-purple-600 hover:underline"
-          >
-            @BotFather
-          </a>
-        </p>
-
-        <form @submit.prevent="handleBotTokenSubmit" class="space-y-3" :aria-busy="isBusy">
+      <form v-else :key="step" @submit.prevent="submitStep" novalidate :aria-busy="isBusy" class="space-y-4">
+        <template v-if="step === 'credentials'">
           <div>
-            <label
-              :for="botTokenInputId"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >{{ t('accounts.botToken') }}</label
+            <h3 class="font-semibold">{{ t('auth.apiCredentials.title') }}</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              {{ t('auth.apiCredentials.description') }}
+              <a
+                href="https://my.telegram.org/auth"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline dark:text-blue-400"
+              >
+                my.telegram.org <ExternalLink :size="13" />
+              </a>
+            </p>
+          </div>
+          <div>
+            <label :for="apiIdInputId" :class="labelClass">{{ t('auth.apiCredentials.apiId') }}</label>
+            <input
+              :id="apiIdInputId"
+              ref="apiIdInputRef"
+              v-model.trim="apiId"
+              type="password"
+              dir="ltr"
+              inputmode="numeric"
+              placeholder="123456"
+              spellcheck="false"
+              autocomplete="off"
+              v-bind="fieldAttributes('apiId')"
+              :class="fieldClass"
+              required
+            />
+          </div>
+          <div>
+            <label :for="apiHashInputId" :class="labelClass">{{ t('auth.apiCredentials.apiHash') }}</label>
+            <input
+              :id="apiHashInputId"
+              ref="apiHashInputRef"
+              v-model.trim="apiHash"
+              type="password"
+              dir="ltr"
+              placeholder="0123456789abcdef…"
+              spellcheck="false"
+              autocomplete="off"
+              v-bind="fieldAttributes('apiHash')"
+              :class="fieldClass"
+              required
+            />
+          </div>
+        </template>
+
+        <div v-else-if="step === 'phone'">
+          <label :for="phoneInputId" :class="labelClass">{{ t('accounts.phoneNumber') }}</label>
+          <input
+            :id="phoneInputId"
+            ref="phoneInputRef"
+            v-model.trim="phone"
+            type="tel"
+            dir="ltr"
+            :readonly="Boolean(replacementUserAccount?.phone)"
+            :disabled="isBusy"
+            :placeholder="t('auth.phone.placeholder')"
+            autocomplete="tel"
+            v-bind="fieldAttributes(undefined, 'login-modal-phone-help')"
+            :class="fieldClass"
+            required
+          />
+          <p id="login-modal-phone-help" class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {{ t('auth.phone.description') }}
+          </p>
+        </div>
+
+        <div v-else-if="step === 'code'">
+          <label :for="codeInputId" :class="labelClass">{{ t('accounts.verificationCode') }}</label>
+          <input
+            :id="codeInputId"
+            ref="codeInputRef"
+            v-model.trim="code"
+            type="password"
+            dir="ltr"
+            inputmode="numeric"
+            :disabled="isBusy"
+            :placeholder="t('auth.code.placeholder')"
+            autocomplete="one-time-code"
+            v-bind="fieldAttributes(undefined, 'login-modal-code-help')"
+            :class="fieldClass"
+            class="tracking-widest"
+            required
+          />
+          <p id="login-modal-code-help" class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {{ t('auth.code.description', { phone }) }}
+          </p>
+        </div>
+
+        <div v-else-if="step === 'password'">
+          <label :for="passwordInputId" :class="labelClass">{{ t('accounts.twoFaPassword') }}</label>
+          <input
+            :id="passwordInputId"
+            ref="passwordInputRef"
+            v-model="password"
+            type="password"
+            :disabled="isBusy"
+            :placeholder="t('auth.password.placeholder')"
+            autocomplete="current-password"
+            v-bind="fieldAttributes(undefined, passwordHintId)"
+            :class="fieldClass"
+            required
+          />
+          <p :id="passwordHintId" class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {{ t('auth.password.description') }}
+            <span v-if="passwordHint" class="block">{{ t('accounts.hint') }}: {{ passwordHint }}</span>
+          </p>
+        </div>
+
+        <template v-else-if="step === 'token'">
+          <p class="text-sm text-gray-600 dark:text-gray-400">
+            {{ t('auth.bot.description') }}
+            <a
+              href="https://t.me/BotFather"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              class="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline dark:text-blue-400"
             >
-            <div class="relative">
-              <input
-                :id="botTokenInputId"
-                ref="botTokenInputRef"
-                :value="botTokenDisplay"
-                @input="handleTokenInput"
-                @paste="handleTokenPaste"
-                type="password"
-                :disabled="isSubmittingBot"
-                :placeholder="t('accounts.pasteTokenHint')"
-                spellcheck="false"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="off"
-                :aria-invalid="error && botToken ? 'true' : undefined"
-                :aria-describedby="buildDescribedBy('login-modal-bot-token-help', error ? currentErrorId : undefined)"
-                :aria-errormessage="error ? currentErrorId : undefined"
-                class="w-full px-3 py-2 pr-10 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-mono text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors duration-100"
-                :class="{
-                  'border-green-500 dark:border-green-500': tokenValidated,
-                  'border-red-500 dark:border-red-500': error && botToken,
-                }"
-                required
-              />
-              <!-- Validation indicator -->
-              <div class="absolute right-3 top-1/2 -translate-y-1/2">
-                <svg
-                  v-if="isValidatingToken"
-                  class="animate-spin w-4 h-4 text-purple-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  ></circle>
-                  <path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                <span v-else-if="tokenValidated" class="text-green-500">✓</span>
-              </div>
-            </div>
-            <p id="login-modal-bot-token-help" class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              @BotFather <ExternalLink :size="13" />
+            </a>
+          </p>
+          <div>
+            <label :for="botTokenInputId" :class="labelClass">{{ t('accounts.botToken') }}</label>
+            <input
+              :id="botTokenInputId"
+              ref="botTokenInputRef"
+              :value="botToken"
+              @input="handleTokenInput"
+              @paste="handleTokenPaste"
+              type="password"
+              dir="ltr"
+              :disabled="isBusy"
+              :placeholder="t('accounts.pasteTokenHint')"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              v-bind="fieldAttributes(undefined, 'login-modal-bot-token-help')"
+              :class="fieldClass"
+              required
+            />
+            <p id="login-modal-bot-token-help" class="mt-2 text-xs text-gray-600 dark:text-gray-400">
               {{ t('accounts.tokenMaskedHint') }}
             </p>
           </div>
-
-          <!-- Bot Info Preview -->
-          <div
-            v-if="botInfo"
-            class="p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded"
-          >
-            <div class="flex items-center gap-3">
-              <div
-                class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center text-white text-lg"
-              >
-                🤖
-              </div>
-              <div>
-                <p class="font-medium text-gray-900 dark:text-white">{{ botInfo.first_name }}</p>
-                <p class="text-sm text-gray-500">@{{ botInfo.username }}</p>
-              </div>
+          <div v-if="botInfo" role="status" class="flex items-center gap-3 rounded-lg bg-purple-50 p-3 dark:bg-purple-900/20">
+            <Bot :size="24" class="shrink-0 text-purple-600 dark:text-purple-400" />
+            <div class="text-sm">
+              <p class="font-medium">{{ botInfo.first_name }}</p>
+              <p dir="ltr" class="text-gray-600 dark:text-gray-400">@{{ botInfo.username }}</p>
             </div>
           </div>
-
-          <!-- Duplicate Bot Warning -->
-          <div
+          <p
             v-if="existingBotAccount"
-            class="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded text-sm"
-          >
-            <p class="text-amber-700 dark:text-amber-300">
-              ⚠️ {{ t('auth.bot.alreadyAdded') }}
-            </p>
-          </div>
-
-          <div
-            v-if="error"
-            :id="currentErrorId"
-            class="text-red-600 text-sm"
             role="alert"
-            aria-live="assertive"
+            class="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
           >
-            {{ error }}
-          </div>
+            <CircleAlert :size="18" class="shrink-0" />
+            {{ t('auth.bot.alreadyAdded') }}
+          </p>
+        </template>
 
+        <p v-if="error" :id="currentErrorId" role="alert" class="text-sm text-red-600 dark:text-red-400">
+          {{ error }}
+        </p>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button
+            v-if="canGoBack"
+            type="button"
+            @click="goBack"
+            :disabled="isBusy"
+            class="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-60 dark:text-gray-300 dark:hover:bg-gray-800"
+          >
+            <ArrowLeft :size="16" class="shrink-0 rtl:rotate-180" />
+            {{ t('accounts.back') }}
+          </button>
           <button
             type="submit"
-            class="w-full px-4 py-2 rounded-md font-medium text-sm bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 transition-colors duration-100"
-            :disabled="isSubmittingBot || !tokenValidated"
+            :class="primaryClass"
+            :disabled="submitDisabled"
           >
-            <template v-if="isSubmittingBot">{{
-              existingBotAccount ? t('auth.bot.updating') : t('accounts.adding')
-            }}</template>
-            <template v-else-if="tokenValidated && existingBotAccount"
-              >{{ t('auth.bot.update') }}</template
-            >
-            <template v-else-if="tokenValidated">{{ t('auth.bot.addBot') }}</template>
-            <template v-else>{{ t('accounts.enterValidToken') }}</template>
+            <LoaderCircle v-if="isBusy || isValidatingToken" :size="16" class="shrink-0 animate-spin" />
+            {{ submitLabel }}
+            <ArrowRight v-if="step === 'credentials'" :size="16" class="rtl:rotate-180 shrink-0" />
           </button>
-        </form>
-      </template>
-
-      <!-- Success -->
-      <template v-if="step === 'success'">
-        <div class="text-center py-6">
-          <div class="text-4xl mb-3">✅</div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">{{ t('auth.success') }}</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">{{ t('auth.redirecting') }}</p>
         </div>
-      </template>
-
-      <!-- Privacy Notice -->
-      <div
-        v-if="step !== 'success'"
-        class="mt-4 p-3 bg-gray-50 dark:bg-gray-800 rounded text-xs text-gray-500 dark:text-gray-400"
-      >
-        🔒 {{ t('auth.privacyNote') }}
-      </div>
+      </form>
     </div>
-  </div>
+
+    <div
+      v-if="step !== 'success'"
+      class="flex items-start gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3 text-xs leading-5 text-gray-600 sm:px-6 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-300"
+    >
+      <ShieldCheck :size="16" class="mt-0.5 shrink-0" />
+      {{ t('auth.privacyNote') }}
+    </div>
+  </dialog>
 </template>
+
+<style scoped>
+:global(html:has(dialog[aria-labelledby="login-modal-title"][open])) {
+  overflow: hidden;
+}
+</style>

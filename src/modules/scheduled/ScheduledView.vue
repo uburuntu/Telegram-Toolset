@@ -1,7 +1,19 @@
 <script setup lang="ts">
+import {
+  CalendarClock,
+  ChevronRight,
+  CircleAlert,
+  Clock,
+  Info,
+  List,
+  MessageCircle,
+  Paperclip,
+} from '@lucide/vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FloodWaitIndicator from '@/components/common/FloodWaitIndicator.vue'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
+import ChatIcon from '@/components/telegram/ChatIcon.vue'
 import ChatSelector from '@/components/telegram/ChatSelector.vue'
 import type { ChatSelectorConfig } from '@/components/telegram/chat-selector'
 import { useFloodWait } from '@/composables'
@@ -10,7 +22,7 @@ import {
   type ScheduledMessagesProgress,
   scheduledService,
 } from '@/services/scheduled/scheduled-service'
-import { telegramService } from '@/services/telegram/client'
+import { telegramDialogsGateway } from '@/services/telegram/gateway'
 import { useAccountsStore, useUiStore } from '@/stores'
 import { type ChatInfo, summarizeMultiPeerResult } from '@/types'
 import { toUserFriendlyError } from '@/utils/error-messages'
@@ -142,7 +154,7 @@ async function loadChats() {
   error.value = ''
 
   try {
-    const loadedChats = await telegramService.getDialogs(100)
+    const loadedChats = await telegramDialogsGateway.getDialogs(100)
     if (requestId !== chatsRequestId || accountsStore.activeAccountId !== accountId) {
       return
     }
@@ -407,52 +419,47 @@ function formatScheduledDate(date: Date): string {
   <div class="max-w-2xl mx-auto py-8 px-4">
     <!-- Step 1: Select Mode -->
     <template v-if="step === 'select-mode'">
-      <header class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {{ t('scheduled.title') }}
-        </h1>
-        <p class="text-gray-600 dark:text-gray-400">
-          {{ t('scheduled.description') }}
-        </p>
-      </header>
+      <ToolHeader tool="scheduled" :title="t('scheduled.title')" :subtitle="t('scheduled.description')" />
 
       <div class="space-y-3">
         <button
           @click="selectMode('single')"
-          class="flex items-center gap-4 w-full p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-100 text-left"
+          class="flex items-center gap-4 w-full p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-100 text-start"
         >
           <div
-            class="w-12 h-12 flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 rounded-lg text-2xl"
+            class="size-11 shrink-0 flex items-center justify-center bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300 rounded-lg"
           >
-            💬
+            <MessageCircle :size="22" />
           </div>
           <div class="flex-1">
             <div class="font-medium text-gray-900 dark:text-white">
               {{ t('scheduled.singleChat') }}
             </div>
-            <div class="text-sm text-gray-500">
+            <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">
               {{ t('scheduled.singleChatDesc') }}
             </div>
           </div>
+          <ChevronRight :size="18" class="shrink-0 text-gray-500 dark:text-gray-400 rtl:rotate-180" />
         </button>
 
         <button
           @click="selectMode('all')"
-          class="flex items-center gap-4 w-full p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-100 text-left"
+          class="flex items-center gap-4 w-full p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-100 text-start"
         >
           <div
-            class="w-12 h-12 flex items-center justify-center bg-purple-100 dark:bg-purple-900/30 rounded-lg text-2xl"
+            class="size-11 shrink-0 flex items-center justify-center bg-purple-50 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300 rounded-lg"
           >
-            📋
+            <List :size="22" />
           </div>
           <div class="flex-1">
             <div class="font-medium text-gray-900 dark:text-white">
               {{ t('scheduled.allChats') }}
             </div>
-            <div class="text-sm text-gray-500">
+            <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">
               {{ t('scheduled.allChatsDesc') }}
             </div>
           </div>
+          <ChevronRight :size="18" class="shrink-0 text-gray-500 dark:text-gray-400 rtl:rotate-180" />
         </button>
       </div>
     </template>
@@ -464,7 +471,7 @@ function formatScheduledDate(date: Date): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('scheduled.selectChat') }}
@@ -496,7 +503,7 @@ function formatScheduledDate(date: Date): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('scheduled.configureScan') }}
@@ -537,7 +544,7 @@ function formatScheduledDate(date: Date): string {
           class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
         >
           <div class="flex gap-3">
-            <span class="text-blue-600">ℹ️</span>
+            <Info :size="18" class="shrink-0 text-blue-600 dark:text-blue-300" />
             <div class="text-sm text-blue-800 dark:text-blue-300">
               <p>{{ t('scheduled.scanInfo') }}</p>
             </div>
@@ -550,7 +557,7 @@ function formatScheduledDate(date: Date): string {
           class="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
         >
           <div class="flex gap-3">
-            <span>❌</span>
+            <CircleAlert :size="18" class="shrink-0 text-red-700 dark:text-red-300" />
             <div class="text-sm text-red-800 dark:text-red-300">
               {{ error }}
             </div>
@@ -573,7 +580,7 @@ function formatScheduledDate(date: Date): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.cancel') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.cancel') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('scheduled.loading') }}
@@ -610,7 +617,7 @@ function formatScheduledDate(date: Date): string {
           <!-- Progress bar -->
           <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-2">
             <div
-              class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              class="bg-blue-600 h-2 rounded-full transition-all duration-100"
               :style="{ width: `${progressPercentage}%` }"
             ></div>
           </div>
@@ -633,7 +640,7 @@ function formatScheduledDate(date: Date): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('scheduled.results') }}
@@ -645,7 +652,7 @@ function formatScheduledDate(date: Date): string {
 
       <!-- No messages -->
       <div v-if="totalScheduledMessages === 0" class="text-center py-12">
-        <div class="text-4xl mb-4">📭</div>
+        <CalendarClock :size="36" class="mx-auto mb-4 text-gray-500 dark:text-gray-400" />
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           {{ t('scheduled.noMessages') }}
         </h2>
@@ -658,7 +665,7 @@ function formatScheduledDate(date: Date): string {
       <template v-else>
         <!-- Actions bar -->
         <div
-          class="flex items-center justify-between mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
+          class="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
         >
           <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
             <input
@@ -670,7 +677,7 @@ function formatScheduledDate(date: Date): string {
             {{ t('scheduled.selectAll') }}
           </label>
 
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button
               @click="exportToJson"
               class="px-3 py-1.5 text-sm font-medium rounded-md bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-100"
@@ -700,24 +707,12 @@ function formatScheduledDate(date: Date): string {
               class="px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
             >
               <div class="flex items-center gap-3">
-                <div
-                  class="w-8 h-8 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-lg text-lg"
-                >
-                  {{
-                    item.chat.type === 'channel'
-                      ? '📢'
-                      : item.chat.type === 'supergroup'
-                        ? '👥'
-                        : item.chat.type === 'group'
-                          ? '💬'
-                          : '👤'
-                  }}
-                </div>
-                <div>
+                <ChatIcon :type="item.chat.type" compact />
+                <div class="min-w-0 wrap-anywhere">
                   <div class="font-medium text-gray-900 dark:text-white">
-                    {{ item.chat.title }}
+                    <bdi>{{ item.chat.title }}</bdi>
                   </div>
-                  <div class="text-xs text-gray-500">
+                  <div class="text-xs text-gray-500 dark:text-gray-400">
                     {{ t('scheduled.messageCount', { count: item.messages.length }) }}
                   </div>
                 </div>
@@ -737,10 +732,11 @@ function formatScheduledDate(date: Date): string {
                     :checked="
                       selectedMessages.has(getScheduledMessageSelectionKey(item.chat.id, msg.id))
                     "
+                    :aria-labelledby="`scheduled-${item.chat.id}-${msg.id}`"
                     @change="toggleMessageSelection(item.chat.id, msg.id)"
                     class="mt-1 rounded text-blue-600"
                   />
-                  <div class="flex-1 min-w-0">
+                  <div :id="`scheduled-${item.chat.id}-${msg.id}`" class="flex-1 min-w-0 wrap-anywhere">
                     <!-- Message content -->
                     <div
                       v-if="msg.text"
@@ -752,19 +748,17 @@ function formatScheduledDate(date: Date): string {
                     <!-- Media indicator -->
                     <div
                       v-if="msg.hasMedia"
-                      class="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-600 dark:text-gray-400 mb-2"
+                      class="inline-flex max-w-full flex-wrap items-center gap-1 px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-600 dark:text-gray-400 mb-2"
                     >
-                      <span>📎</span>
-                      <span>{{ msg.mediaType || 'media' }}</span>
-                      <span v-if="msg.mediaFilename" class="truncate max-w-32">{{
-                        msg.mediaFilename
-                      }}</span>
+                      <Paperclip :size="14" class="shrink-0" />
+                      <span>{{ msg.mediaType || t('resend.mediaCount') }}</span>
+                      <bdi v-if="msg.mediaFilename">{{ msg.mediaFilename }}</bdi>
                     </div>
 
                     <!-- Scheduled date -->
-                    <div class="flex items-center gap-3 text-xs text-gray-500">
+                    <div class="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
                       <span class="flex items-center gap-1">
-                        <span>🕐</span>
+                        <Clock :size="14" class="shrink-0" />
                         {{ formatDate(msg.scheduledDate) }}
                       </span>
                       <span

@@ -1,153 +1,146 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import AccountSwitcher from '@/components/auth/AccountSwitcher.vue'
-import LoginModal from '@/components/auth/LoginModal.vue'
+import { LoaderCircle, UserRoundPlus } from '@lucide/vue'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
-import ConnectionStatusBar from '@/components/layout/ConnectionStatusBar.vue'
+import ThemeToggle from '@/components/common/ThemeToggle.vue'
 import JobSurface from '@/components/layout/JobSurface.vue'
 import PrivacyFooter from '@/components/layout/PrivacyFooter.vue'
-import SessionRecoveryBanner from '@/components/layout/SessionRecoveryBanner.vue'
-import { useActiveUserSessionSync } from '@/composables'
 import { useAccountsStore, useUiStore } from '@/stores'
+import type { ModuleAccountType } from '@/types'
 
 const route = useRoute()
-const accountsStore = useAccountsStore()
-const uiStore = useUiStore()
+const router = useRouter()
+const accounts = useAccountsStore()
+const ui = useUiStore()
+const { t } = useI18n()
 
-const updateMobile = () => {
-  uiStore.setMobile(window.innerWidth < 1024)
+// Keep a single coordinator alive once started, even if the last account is
+// removed. It must observe teardown as well as activation and interactive login.
+const session = shallowRef<typeof import('./components/auth/session-ui')>()
+const failed = ref(false)
+const needsSession = computed(
+  () => accounts.hasAnyAccount || ui.currentModal?.component === 'LoginModal',
+)
+
+async function loadSession() {
+  failed.value = false
+  try {
+    session.value = await import('./components/auth/session-ui')
+  } catch {
+    failed.value = true
+  }
 }
 
-// Check if login modal is open
-const showLoginModal = computed(() => uiStore.currentModal?.component === 'LoginModal')
-const showSessionRecoveryBanner = computed(
+watch(
+  needsSession,
+  (needed) => {
+    if (needed && !session.value) void loadSession()
+  },
+  { immediate: true },
+)
+
+// An explicit account change (including removal in another tab) must not
+// leave the old account's tool on screen or switch the user straight back.
+const canUseRoute = computed(
   () =>
-    !showLoginModal.value &&
-    accountsStore.activeAccount?.type === 'user' &&
-    accountsStore.activeAccountNeedsLogin,
+    !route.meta.requiresAuth ||
+    accounts.isActiveAccountCompatible((route.meta.accountType as ModuleAccountType) ?? 'any'),
 )
+watch(canUseRoute, (allowed) => {
+  if (!allowed) void router.replace({ name: 'home' })
+})
 
-const loginModalProps = computed(
-  () =>
-    uiStore.currentModal?.props as
-      | { requiredType?: 'user' | 'bot' | 'any'; targetRoute?: string; replaceAccountId?: string }
-      | undefined,
-)
-
-const sessionRecoveryLabel = computed(
-  () => accountsStore.activeAccount?.firstName || accountsStore.activeAccount?.label || '',
-)
-
-function openReloginModal(): void {
-  const activeAccount = accountsStore.activeAccount
-  if (activeAccount?.type !== 'user') {
-    return
-  }
-
-  uiStore.openModal('LoginModal', {
-    requiredType: 'user',
-    replaceAccountId: activeAccount.id,
-  })
+function loginDestination(target: unknown) {
+  if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//')) return
+  const destination = router.resolve(target)
+  if (destination.meta.requiresAuth) return destination
 }
 
-onMounted(() => {
-  // Load accounts from storage
-  if (!accountsStore.storageLoaded) {
-    void accountsStore.loadFromStorage()
-  }
+function retrySession() {
+  // A deployment can invalidate the hashed chunk URL in an already-open tab.
+  // Fetch the current app and let the guard resume the requested tool.
+  const destination = loginDestination(ui.currentModal?.props?.targetRoute)
+  if (destination) window.location.replace(destination.href)
+  else window.location.reload()
+}
 
-  // Detect mobile
-  updateMobile()
-  window.addEventListener('resize', updateMobile)
-
-  // Check if redirected here needing auth
-  if (route.query.needsAuth === 'true') {
-    const requiredType = (route.query.accountType as 'user' | 'bot' | 'any') || 'any'
-    uiStore.openModal('LoginModal', {
-      requiredType,
-      targetRoute: route.query.redirect as string,
-    })
-  }
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', updateMobile)
-})
-
-// Watch for auth query params
+// The guard owns account hydration and direct-link access. Consume the redirect
+// once so closing the dialog doesn't leave a stale sign-in prompt on refresh.
 watch(
   () => route.query,
   (query) => {
-    if (query.needsAuth === 'true' && !showLoginModal.value) {
-      const requiredType = (query.accountType as 'user' | 'bot' | 'any') || 'any'
-      uiStore.openModal('LoginModal', {
-        requiredType,
-        targetRoute: query.redirect as string,
+    if (query.needsAuth !== 'true' || ui.hasOpenModal) return
+    const destination = loginDestination(query.redirect)
+    if (destination) {
+      ui.openModal('LoginModal', {
+        requiredType: destination.meta.accountType,
+        targetRoute: destination.fullPath,
       })
     }
+    void router.replace({ name: 'home' })
   },
+  { immediate: true },
 )
-
-useActiveUserSessionSync(showLoginModal)
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-    <!-- Header -->
+  <div class="min-h-dvh bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white flex flex-col">
     <header class="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-      <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-        <router-link to="/" class="flex items-center gap-2" aria-label="Telegram Toolset">
-          <img src="/favicon.png" alt="" class="w-8 h-8 object-contain" />
-          <span class="font-semibold text-gray-900 dark:text-white hidden sm:inline">
+      <div class="max-w-6xl mx-auto px-4 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+        <router-link to="/" class="flex items-center gap-2.5 shrink-0 rounded-md" aria-label="Telegram Toolset">
+          <img src="/favicon.png" alt="" class="size-10 object-contain" />
+          <span dir="ltr" class="font-bold text-xl tracking-tight hidden sm:inline">
             Telegram Toolset
           </span>
         </router-link>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-0.5 sm:gap-2 min-w-0">
           <LanguageSwitcher />
-          <AccountSwitcher />
+          <ThemeToggle />
+          <div class="ms-1 ps-3 sm:ms-2 sm:ps-5 border-s border-gray-200 dark:border-gray-700">
+            <component v-if="session" :is="session.AccountSwitcher" v-show="accounts.hasAnyAccount" />
+            <button v-if="!accounts.hasAnyAccount" type="button" :disabled="!accounts.storageLoaded || !route.name" :aria-disabled="ui.hasOpenModal"
+              @click="!ui.hasOpenModal && ui.openModal('LoginModal', { requiredType: 'any' })"
+              :aria-label="t('landing.connect')"
+              class="flex items-center justify-center gap-2 px-3 sm:px-4 min-h-10 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors duration-100">
+              <UserRoundPlus :size="18" class="shrink-0" />
+              <span class="max-[360px]:hidden">{{ t('landing.connect') }}</span>
+            </button>
+            <LoaderCircle v-else-if="!session && !failed" :size="20" class="animate-spin" />
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Persistent long-running job surface (survives route changes) -->
     <JobSurface />
-    <ConnectionStatusBar />
+    <component v-if="session" :is="session.SessionRuntime" />
+    <div v-else-if="needsSession" class="fixed top-20 inset-x-4 z-40 mx-auto w-fit max-w-full rounded-lg bg-white px-4 py-3 text-sm shadow-md dark:bg-gray-800" role="status">
+      <template v-if="failed">
+        {{ t('landing.loadFailed') }}
+        <button type="button" class="ms-2 underline" @click="retrySession">{{ t('common.tryAgain') }}</button>
+      </template>
+      <template v-else>{{ t('common.loading') }}</template>
+      <button v-if="ui.hasOpenModal" type="button" class="ms-2 underline" @click="ui.closeModal()">{{ t('common.cancel') }}</button>
+    </div>
 
-    <SessionRecoveryBanner
-      v-if="showSessionRecoveryBanner"
-      :name="sessionRecoveryLabel"
-      :issue="accountsStore.activeAccountSessionIssue"
-      @reconnect="openReloginModal"
-    />
-
-    <!-- Main Content -->
     <main class="flex-1">
-      <router-view />
+      <!-- Protected views may read Telegram immediately on mount. Install
+           the synchronous session transition barrier before they render. -->
+      <router-view v-if="canUseRoute && (!route.meta.requiresAuth || session)" />
     </main>
-
-    <!-- Footer -->
     <PrivacyFooter />
-
-    <!-- Login Modal -->
-    <LoginModal
-      v-if="showLoginModal"
-      :required-type="loginModalProps?.requiredType"
-      :target-route="loginModalProps?.targetRoute"
-      :replace-account-id="loginModalProps?.replaceAccountId"
-      @close="uiStore.closeModal()"
-    />
 
     <!-- Toast notifications -->
     <div
-      class="fixed top-16 right-4 z-50 space-y-2"
+      class="fixed top-20 end-4 z-50 space-y-2 max-w-[calc(100vw-2rem)]"
       aria-live="polite"
       aria-atomic="true"
     >
       <TransitionGroup name="toast">
         <div
-          v-for="toast in uiStore.toasts"
+          v-for="toast in ui.toasts"
           :key="toast.id"
           :role="toast.type === 'error' || toast.type === 'warning' ? 'alert' : 'status'"
           :class="[
@@ -166,18 +159,47 @@ useActiveUserSessionSync(showLoginModal)
 </template>
 
 <style>
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@source './';
 
-/* Base styles */
-body {
-  background-color: #f9fafb;
-  color: #111827;
+@custom-variant dark (:where(.dark) &);
+
+@theme {
+  --color-gray-50: #f6f8fb;
+  --color-gray-100: #eef2f7;
+  --color-gray-200: #dfe5ef;
+  --color-gray-300: #c8d0df;
+  --color-gray-400: #94a2b8;
+  --color-gray-500: #647188;
+  --color-gray-600: #50607a;
+  --color-gray-700: #36435b;
+  --color-gray-800: #273448;
+  --color-gray-900: #152138;
+  --color-gray-950: #0d1525;
+  --color-blue-600: #1469dd;
+  --color-blue-700: #105bc2;
+  --shadow-sm: 0 2px 4px rgb(28 47 83 / 4%);
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
   body {
-    background-color: #030712;
-    color: #ffffff;
+    background-color: var(--color-gray-50);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dark body { background-color: var(--color-gray-950); }
+  :focus-visible { outline: 2px solid var(--color-blue-500); outline-offset: 3px; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  .lucide { stroke-width: 1.8; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--color-blue-600); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
 

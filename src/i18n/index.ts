@@ -71,12 +71,13 @@ interface LocaleController {
 const localeController = i18n.global as unknown as LocaleController
 
 function getStoredLocale(): SupportedLocale {
-  const stored =
-    typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function'
-      ? localStorage.getItem(LOCALE_STORAGE_KEY)
-      : null
-  if (stored && SUPPORTED_LOCALES.includes(stored as SupportedLocale)) {
-    return stored as SupportedLocale
+  try {
+    const stored = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY)
+    if (stored && SUPPORTED_LOCALES.includes(stored as SupportedLocale)) {
+      return stored as SupportedLocale
+    }
+  } catch {
+    // Some browsers block access to localStorage even before the app mounts.
   }
 
   // Detect browser language
@@ -134,8 +135,10 @@ export async function setLocale(locale: SupportedLocale): Promise<void> {
   updateDocumentLocale(locale)
   // Persist only after the catalog is in hand, so a failed switch never leaves a broken preference
   // that would strand the user on the fallback path on their next visit.
-  if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale)
+  try {
+    globalThis.localStorage?.setItem(LOCALE_STORAGE_KEY, locale)
+  } catch {
+    // Keep the chosen language for this tab when preferences cannot be saved.
   }
 }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import PersistenceNotice from '@/components/storage/PersistenceNotice.vue'
 import { backupManager } from '@/services/storage/backup-manager'
 import { quotaManager } from '@/services/storage/quota'
@@ -159,20 +160,14 @@ async function handleDownload(id: string) {
 
 <template>
   <div class="max-w-4xl mx-auto py-8 px-4">
-    <header class="flex items-center justify-between mb-6">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ t('backups.title') }}</h1>
-        <p class="text-gray-600 dark:text-gray-400 text-sm">
-          {{ t('backups.count', { count: backupsStore.backupCount }) }}
-        </p>
-      </div>
+    <ToolHeader tool="backups" :title="t('backups.title')" :subtitle="t('backups.count', { count: backupsStore.backupCount })">
       <router-link
         to="/export"
         class="px-4 py-2 rounded-md font-medium text-sm transition-colors duration-100 bg-blue-600 text-white hover:bg-blue-700"
       >
         {{ t('backups.newExport') }}
       </router-link>
-    </header>
+    </ToolHeader>
 
     <PersistenceNotice />
 

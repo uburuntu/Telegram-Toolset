@@ -29,7 +29,7 @@
   "chatSelector": {
     "title": "Chatlarni tanlang",
     "search": "Chatlarni qidirish",
-    "searchPlaceholder": "Nom yoki foydalanuvchi nomi bo'yicha qidiring...",
+    "searchPlaceholder": "Nom yoki foydalanuvchi nomi",
     "chatTypes": "Chat turlari",
     "moreFilters": "Qo'shimcha filtrlar",
     "publicOnly": "Faqat ommaviy chatlar",
@@ -65,33 +65,28 @@
     }
   },
   "landing": {
-    "title": "Telegram uchun kuchli vositalar to'plami",
-    "subtitle": "Rasmiy ilovalarda mavjud bo'lmagan Telegram uchun ilg'or xususiyatlar. 100% qurilmada, ochiq kodli va maxfiylikka qaratilgan.",
-    "welcome": "Xush kelibsiz!",
-    "welcomeText": "Boshlash uchun quyidagi istalgan vositani bosing. Telegram hisobingizni ulash so'raladi.",
-    "accountsConnected": "{count} hisob ulangan",
-    "switchAccountHint": "Foydalanish uchun {type} hisobiga o'ting",
-    "addAccountHint": "Foydalanish uchun {type} qo'shing",
+    "title": "Telegram uchun vositalaringiz",
+    "subtitle": "Xabarlar, kanallar va zaxira nusxalarni bir joyda boshqaring.",
+    "local": "Brauzeringizda ishlaydi",
+    "openSource": "Ochiq kodli",
+    "noTracking": "Kuzatuv yo‘q",
+    "connect": "Hisobni ulash",
+    "allTools": "Barcha vositalar",
+    "favorites": "Saralanganlar",
+    "favorite": "«{tool}» vositasini saralanganlarga qo‘shish",
+    "emptyFavorites": "Vosita shu yerda ko‘rinishi uchun yonidagi yulduzchani bosing.",
+    "search": "Vositalarni qidirish",
+    "grid": "Kataklar ko‘rinishi",
+    "list": "Ro‘yxat ko‘rinishi",
+    "light": "Yorug‘ rejimga o‘tish",
+    "dark": "Qorong‘i rejimga o‘tish",
+    "contribute": "Hissa qo‘shish",
+    "loadFailed": "Hisob vositalarini yuklab bo‘lmadi.",
+    "language": "Til",
+    "switchAccountHint": "Hisobni almashtiring ({type})",
+    "addAccountHint": "Hisob qo‘shing ({type})",
     "userAccountType": "foydalanuvchi hisobi",
-    "botTokenType": "bot tokeni",
-    "contributeCard": {
-      "name": "O'z vositangizni qo'shing",
-      "description": "G'oyangiz bormi? Ushbu loyihaga yangi modul qo'shish orqali hissa qo'shing"
-    },
-    "features": {
-      "private": {
-        "title": "100% Maxfiy",
-        "text": "Barchasi brauzeringizda ishlaydi. Serverlar, kuzatuv va ma'lumotlar yig'ish yo'q."
-      },
-      "localStorage": {
-        "title": "Mahalliy saqlash",
-        "text": "Ma'lumotlaringiz brauzeringizda saqlanadi. Istalgan vaqtda ZIP fayl sifatida eksport qiling."
-      },
-      "openSource": {
-        "title": "Ochiq kodli",
-        "text": "To'liq shaffof. Kodni ko'rib chiqing, tekshiring yoki hissa qo'shing."
-      }
-    }
+    "botTokenType": "bot tokeni"
   },
   "accounts": {
     "notLoggedIn": "Kirilmagan",
@@ -130,7 +125,7 @@
     "enterValidToken": "Yaroqli token kiriting",
     "accountAdded": "Hisob qo'shildi!",
     "redirecting": "Yo'naltirilmoqda...",
-    "privacyNote": "Sizning ma'lumotlaringiz brauzeringizda mahalliy saqlanadi va hech qachon hech qanday serverga yuborilmaydi.",
+    "privacyNote": "Hisobga kirish ma’lumotlaringiz shu brauzerda shifrlanadi. Ilova to‘g‘ridan to‘g‘ri Telegramga ulanadi.",
     "continue": "Davom etish",
     "back": "Orqaga",
     "botTokenTab": "Bot tokeni",
@@ -194,7 +189,7 @@
     },
     "success": "Hisob qo'shildi!",
     "redirecting": "Yo'naltirilmoqda...",
-    "privacyNote": "Sizning ma'lumotlaringiz brauzeringizda mahalliy saqlanadi va hech qachon hech qanday serverga yuborilmaydi.",
+    "privacyNote": "Hisobga kirish ma’lumotlaringiz shu brauzerda shifrlanadi. Ilova to‘g‘ridan to‘g‘ri Telegramga ulanadi.",
     "validation": {
       "apiId": "API ID musbat son bo'lishi kerak",
       "apiHash": "API Hash kamida 10 ta belgidan iborat bo'lishi kerak",
@@ -336,6 +331,10 @@
     "subscriptions": {
       "name": "Kanal obunalari",
       "description": "Kanallarni toping va bir yoki bir nechta kanal obunasini birdaniga bekor qiling"
+    },
+    "backups": {
+      "name": "Zaxira nusxalar",
+      "description": "Bu brauzerda saqlangan eksport fayllarini ko‘ring va yuklab oling."
     },
     "deleteTrace": {
       "name": "Xabarlarimni o'chirish",
@@ -523,7 +522,7 @@
     "contentUnavailableHint": "Ushbu zaxira ma'lumotlari brauzer tomonidan o'chirilgan. Faqat qisqacha ma'lumot qoldi — uni o'chiring va Telegram'dan qayta eksport qiling."
   },
   "privacy": {
-    "footer": "100% qurilmada. Brauzeringizdan hech qanday ma'lumot chiqmaydi.",
+    "footer": "Telegramga bevosita ulanadi. Kuzatuv yo‘q.",
     "viewSource": "Manbani ko'rish",
     "modalTitle": "Sizning maxfiyligingiz muhim",
     "modalText": "Ushbu vosita to'liq brauzeringizda ishlaydi:",

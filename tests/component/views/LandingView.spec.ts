@@ -1,8 +1,8 @@
-import { mount } from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
-import { contributeCard, modules } from '@/modules'
+import { modules, repositoryUrl } from '@/modules'
 import { useAccountsStore, useUiStore } from '@/stores'
 import type { SavedAccount } from '@/types'
 import LandingView from '@/views/LandingView.vue'
@@ -53,34 +53,66 @@ function moduleButton(wrapper: ReturnType<typeof mountView>, moduleId: string) {
   return wrapper.findAll('button').find((button) => button.text().includes(name))
 }
 
+enableAutoUnmount(afterEach)
+
 describe('LandingView', () => {
   beforeEach(() => {
+    localStorage.clear()
     vi.clearAllMocks()
     setActivePinia(createPinia())
   })
 
-  it('renders a button per module plus the contribute card', () => {
+  it('lists all registered tools, including backups, and links to source', () => {
     const wrapper = mountView()
 
-    expect(wrapper.findAll('button')).toHaveLength(modules.length)
-    expect(wrapper.get('a[href]').attributes('href')).toBe(contributeCard.url)
+    expect(wrapper.findAll('li')).toHaveLength(modules.length)
+    for (const tool of modules) expect(moduleButton(wrapper, tool.messages)).toBeDefined()
+    expect(wrapper.get('a[href]').attributes('href')).toBe(repositoryUrl)
   })
 
-  it('shows the welcome banner when no account is connected', () => {
+  it('searches names and descriptions across words, and restores results on Escape', async () => {
     const wrapper = mountView()
-
-    expect(wrapper.text()).toContain(i18n.global.t('landing.welcome'))
+    const input = wrapper.get('input[type=search]')
+    await input.setValue('  ADMIN  DELETED')
+    expect(wrapper.findAll('li')).toHaveLength(1)
+    expect(moduleButton(wrapper, 'exportDeleted')).toBeDefined()
+    await input.setValue('nonexistent')
+    expect(wrapper.get('[role=status]').text()).toContain('No results found')
+    await input.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.findAll('li')).toHaveLength(modules.length)
+    expect(useUiStore().hasOpenModal).toBe(false)
   })
 
-  it('shows the active account instead of the welcome banner', () => {
+  it('keeps favorites and density locally, without saving search terms or opening tools', async () => {
+    const wrapper = mountView()
+    const star = wrapper.get('button[aria-label="Favorite Backups"]')
+    await star.trigger('click')
+    expect(star.attributes('aria-pressed')).toBe('true')
+    await wrapper.get('button[aria-label="List view"]').trigger('click')
+    await wrapper.get('input[type=search]').setValue('private words')
+    expect(localStorage.getItem('toolset_catalog')).not.toContain('private words')
+    const restored = mountView()
+    expect(restored.get('button[aria-label="List view"]').attributes('aria-pressed')).toBe('true')
+    await restored.findAll('button').find(b => b.text().includes('Favorites'))!.trigger('click')
+    expect(restored.findAll('li')).toHaveLength(1)
+    await restored.get('button[aria-label="Favorite Backups"]').trigger('click')
+    expect(restored.get('[role=status]').text()).toContain(i18n.global.t('landing.emptyFavorites'))
+    expect(useUiStore().hasOpenModal).toBe(false)
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
+  it('ignores corrupt preferences and retired tools', () => {
+    localStorage.setItem('toolset_catalog', '{')
+    expect(mountView().findAll('li')).toHaveLength(modules.length)
+    localStorage.setItem('toolset_catalog', JSON.stringify({ favorites: ['retired'] }))
+    expect(mountView().findAll('li button[aria-pressed=true]')).toHaveLength(0)
+  })
+
+  it('avoids suggesting a bot for Account Info when no saved account is selected', () => {
     const accounts = useAccountsStore()
     accounts.accounts = [createUserAccount()]
-    accounts.activeAccountId = 'user-1'
-
     const wrapper = mountView()
-
-    expect(wrapper.text()).toContain('Alice')
-    expect(wrapper.text()).not.toContain(i18n.global.t('landing.welcome'))
+    expect(moduleButton(wrapper, 'accountInfo')?.text()).not.toContain('bot token')
   })
 
   it('navigates directly when the active account is already compatible', async () => {
@@ -94,7 +126,7 @@ describe('LandingView', () => {
     expect(pushMock).toHaveBeenCalledWith('/export')
   })
 
-  it('auto-switches to a compatible account before navigating', async () => {
+  it('leaves the switch to the tested route guard when a compatible account exists', async () => {
     const accounts = useAccountsStore()
     accounts.accounts = [createBotAccount(), createUserAccount()]
     accounts.activeAccountId = 'bot-1'
@@ -103,7 +135,8 @@ describe('LandingView', () => {
     const wrapper = mountView()
     await moduleButton(wrapper, 'resend')!.trigger('click')
 
-    expect(setActiveSpy).toHaveBeenCalledWith('user-1')
+    expect(setActiveSpy).not.toHaveBeenCalled()
+    expect(useUiStore().hasOpenModal).toBe(false)
     expect(pushMock).toHaveBeenCalledWith('/resend')
   })
 

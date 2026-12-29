@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  contributeCard,
+  contributeUrl,
   getModule,
   getModuleRoutes,
   getModulesForAccountType,
@@ -18,10 +18,8 @@ function makeModule(
   accountType: ModuleAccountType = 'any',
 ): ToolModule {
   return {
+    ...modules[0]!,
     id,
-    name: id,
-    description: '',
-    icon: 'tool',
     accountType,
     route: { path, name, component: async () => ({}) },
   } as ToolModule
@@ -41,6 +39,14 @@ describe('module registry helpers', () => {
     expect(new Set(paths).size).toBe(paths.length)
   })
 
+  it('gates all tool routes using the catalog account type, including backups', () => {
+    expect(getModule('backups')?.route.path).toBe('/backups')
+    for (const route of getModuleRoutes()) {
+      const tool = modules.find((module) => module.route.path === route.path)
+      expect(route.meta).toEqual({ requiresAuth: true, accountType: tool?.accountType })
+    }
+  })
+
   it('returns every module when the account type is null', () => {
     expect(getModulesForAccountType(null)).toHaveLength(modules.length)
   })
@@ -58,7 +64,7 @@ describe('module registry helpers', () => {
   it('links the contribution card to the public README tool guide', () => {
     const readme = readFileSync(resolve(process.cwd(), 'README.md'), 'utf8')
 
-    expect(new URL(contributeCard.url).hash).toBe('#adding-a-new-tool')
+    expect(new URL(contributeUrl).hash).toBe('#adding-a-new-tool')
     expect(readme).toMatch(/^## Adding a New Tool$/m)
   })
 })

@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { Archive, ChevronRight, CircleAlert, CircleCheck } from '@lucide/vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import FloodWaitIndicator from '@/components/common/FloodWaitIndicator.vue'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
+import ChatIcon from '@/components/telegram/ChatIcon.vue'
 import ChatSelector from '@/components/telegram/ChatSelector.vue'
 import type { ChatSelectorConfig } from '@/components/telegram/chat-selector'
 import { resendService } from '@/services/resend/resend-service'
 import { backupManager } from '@/services/storage/backup-manager'
-import { telegramService } from '@/services/telegram/client'
+import { telegramDialogsGateway } from '@/services/telegram/gateway'
 import { useAccountsStore, useBackupsStore, useUiStore } from '@/stores'
 import type { Backup, ChatInfo, DeletedMessage, ExportProgress, ResendConfig } from '@/types'
 import { getBrowserTimezone, getTimezoneLabel } from '@/types/backup'
@@ -223,7 +227,7 @@ async function loadChats() {
   isLoading.value = true
   error.value = ''
   try {
-    const loadedChats = await telegramService.getDialogs(100)
+    const loadedChats = await telegramDialogsGateway.getDialogs(100)
     if (requestId !== chatsRequestId || accountsStore.activeAccountId !== accountId) {
       return
     }
@@ -397,12 +401,7 @@ function formatBytes(bytes: number): string {
   <div class="max-w-2xl mx-auto py-8 px-4">
     <!-- Step 1: Select Backup -->
     <template v-if="step === 'select-backup'">
-      <header class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {{ t('resend.title') }}
-        </h1>
-        <p class="text-gray-600 dark:text-gray-400">{{ t('resend.selectBackup') }}</p>
-      </header>
+      <ToolHeader tool="resend" :title="t('resend.title')" :subtitle="t('resend.selectBackup')" />
 
       <div v-if="backupsStore.isLoading" class="text-center py-12">
         <div
@@ -426,7 +425,7 @@ function formatBytes(bytes: number): string {
       </div>
 
       <div v-else-if="backupsStore.backupCount === 0" class="text-center py-12">
-        <div class="text-3xl mb-3">📭</div>
+        <Archive :size="36" class="mx-auto mb-4 text-gray-500 dark:text-gray-400" />
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           {{ t('resend.noBackups') }}
         </h2>
@@ -444,13 +443,14 @@ function formatBytes(bytes: number): string {
           v-for="backup in backupsStore.backups"
           :key="backup.id"
           @click="selectBackup(backup)"
-          class="flex items-center gap-3 w-full p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-100 text-left"
+          class="flex items-center gap-3 w-full p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow hover:border-gray-300 dark:hover:border-gray-700 transition-colors duration-100 text-start"
         >
+          <ChatIcon :type="backup.chatType" />
           <div class="flex-1 min-w-0">
-            <div class="font-medium text-gray-900 dark:text-white truncate">
-              {{ backup.chatTitle }}
+            <div class="font-medium text-gray-900 dark:text-white wrap-anywhere">
+              <bdi>{{ backup.chatTitle }}</bdi>
             </div>
-            <div class="text-xs text-gray-500">
+            <div class="text-xs text-gray-500 dark:text-gray-400">
               {{ formatDate(backup.createdAt) }} • {{ backup.messageCount }} •
               {{ formatBytes(backup.storageSize) }}
               <span v-if="backup.mediaCount > 0" class="text-blue-600">
@@ -458,7 +458,7 @@ function formatBytes(bytes: number): string {
               </span>
             </div>
           </div>
-          <span class="text-gray-400">→</span>
+          <ChevronRight :size="18" class="shrink-0 text-gray-500 dark:text-gray-400 rtl:rotate-180" />
         </button>
       </div>
     </template>
@@ -470,13 +470,13 @@ function formatBytes(bytes: number): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('resend.selectTarget') }}
         </h1>
         <p class="text-gray-600 dark:text-gray-400">
-          {{ t('resend.selectTargetDesc') }} <strong>{{ selectedBackup?.chatTitle }}</strong>
+          {{ t('resend.selectTargetDesc') }} <strong class="wrap-anywhere"><bdi>{{ selectedBackup?.chatTitle }}</bdi></strong>
         </p>
       </header>
 
@@ -499,14 +499,14 @@ function formatBytes(bytes: number): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('resend.configure') }}
         </h1>
         <p class="text-gray-600 dark:text-gray-400">
           {{ t('resend.sendingCount', { count: selectedBackup?.messageCount }) }}
-          <strong>{{ selectedTarget?.title }}</strong>
+          <strong class="wrap-anywhere"><bdi>{{ selectedTarget?.title }}</bdi></strong>
         </p>
       </header>
 
@@ -564,7 +564,7 @@ function formatBytes(bytes: number): string {
                 t('resend.showReplyLink')
               }}</span>
             </label>
-            <label v-if="showReplyLink" class="ml-6 flex items-center gap-3">
+            <label v-if="showReplyLink" class="ms-6 flex items-center gap-3">
               <input v-model="useHiddenReplyLinks" type="checkbox" class="rounded text-blue-600" />
               <span class="text-sm text-gray-600 dark:text-gray-400">{{
                 t('resend.hiddenReplyLink')
@@ -586,7 +586,7 @@ function formatBytes(bytes: number): string {
               <span class="font-medium text-gray-900 dark:text-white">
                 {{ getTimezoneLabel(getBrowserTimezone()) }}
               </span>
-              <span class="text-xs text-gray-500">({{ getBrowserTimezone() }})</span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">({{ getBrowserTimezone() }})</span>
             </div>
             <label class="flex items-center gap-3">
               <input v-model="useCustomTimezone" type="checkbox" class="rounded text-blue-600" />
@@ -594,7 +594,7 @@ function formatBytes(bytes: number): string {
                 t('resend.useCustomTimezone')
               }}</span>
             </label>
-            <div v-if="useCustomTimezone" class="ml-6">
+            <div v-if="useCustomTimezone" class="ms-6">
               <select
                 v-model="timezone"
                 class="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-100"
@@ -632,7 +632,7 @@ function formatBytes(bytes: number): string {
             </label>
             <div
               v-if="enableBatching"
-              class="ml-6 space-y-2 text-sm text-gray-600 dark:text-gray-400"
+              class="ms-6 space-y-2 text-sm text-gray-600 dark:text-gray-400"
             >
               <div class="flex items-center gap-2">
                 <span>{{ t('resend.batchMaxMessages') }}:</span>
@@ -681,7 +681,7 @@ function formatBytes(bytes: number): string {
             class="p-3 bg-gray-50 dark:bg-gray-800 rounded-md border border-gray-200 dark:border-gray-700"
           >
             <div
-              class="text-sm text-gray-900 dark:text-white whitespace-pre-wrap break-words"
+              class="text-sm text-gray-900 dark:text-white whitespace-pre-wrap wrap-anywhere"
               v-html="previewHtml"
             ></div>
           </div>
@@ -709,7 +709,7 @@ function formatBytes(bytes: number): string {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('resend.confirmTitle') }}
@@ -723,23 +723,23 @@ function formatBytes(bytes: number): string {
           class="p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800"
         >
           <div class="space-y-3">
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
               <span class="text-sm text-gray-600 dark:text-gray-400"
                 >{{ t('resend.fromBackup') }}:</span
               >
               <span class="font-medium text-gray-900 dark:text-white">
-                {{ selectedBackup?.chatTitle }}
+                <bdi>{{ selectedBackup?.chatTitle }}</bdi>
               </span>
             </div>
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
               <span class="text-sm text-gray-600 dark:text-gray-400"
                 >{{ t('resend.sendTo') }}:</span
               >
               <span class="font-medium text-gray-900 dark:text-white">
-                {{ selectedTarget?.title }}
+                <bdi>{{ selectedTarget?.title }}</bdi>
               </span>
             </div>
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
               <span class="text-sm text-gray-600 dark:text-gray-400"
                 >{{ t('export.messages', { count: selectedBackup?.messageCount }) }}:</span
               >
@@ -747,7 +747,7 @@ function formatBytes(bytes: number): string {
                 {{ selectedBackup?.messageCount }}
               </span>
             </div>
-            <div v-if="selectedBackup?.mediaCount" class="flex justify-between items-center">
+            <div v-if="selectedBackup?.mediaCount" class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
               <span class="text-sm text-gray-600 dark:text-gray-400"
                 >{{ t('resend.mediaFilesCount') }}:</span
               >
@@ -781,8 +781,8 @@ function formatBytes(bytes: number): string {
           class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800"
         >
           <div class="flex gap-3">
-            <span class="text-amber-600">⚠️</span>
-            <div class="text-sm text-amber-800 dark:text-amber-300">
+            <CircleAlert :size="18" class="shrink-0 text-amber-700 dark:text-amber-300" />
+            <div class="text-sm text-amber-800 dark:text-amber-300 wrap-anywhere">
               <p>
                 {{
                   t('resend.warning', {
@@ -827,28 +827,14 @@ function formatBytes(bytes: number): string {
           {{ t('resend.sending') }}
         </h2>
 
-        <div v-if="floodWaitSeconds > 0" class="text-amber-600 mb-3">
-          <div class="flex items-center justify-center gap-2">
-            <span class="animate-pulse">⏳</span>
-            <span>{{ t('export.rateLimited', { seconds: floodWaitRemaining }) }}</span>
-          </div>
-          <!-- Countdown progress bar -->
-          <div
-            class="w-full max-w-xs mx-auto h-1.5 bg-amber-200 dark:bg-amber-900 rounded-full overflow-hidden mt-2"
-          >
-            <div
-              class="h-full bg-amber-500 transition-all duration-1000 ease-linear"
-              :style="{
-                width: `${((floodWaitSeconds - floodWaitRemaining) / floodWaitSeconds) * 100}%`,
-              }"
-            ></div>
-          </div>
-        </div>
+        <FloodWaitIndicator :seconds="floodWaitSeconds" :remaining="floodWaitRemaining">
+          {{ t('export.rateLimited', { seconds: floodWaitRemaining }) }}
+        </FloodWaitIndicator>
 
         <div class="text-2xl font-bold text-blue-600 mb-3">
           {{ sentCount }} /
           {{ currentProgress?.totalMessages || selectedBackup?.messageCount || 0 }}
-          <span class="text-base font-normal text-gray-500">
+          <span class="text-base font-normal text-gray-500 dark:text-gray-400">
             {{
               ' ' +
               t('export.messages', {
@@ -867,13 +853,13 @@ function formatBytes(bytes: number): string {
           ></div>
         </div>
 
-        <div v-if="currentProgress" class="text-xs text-gray-500 space-y-1">
+        <div v-if="currentProgress" class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
           <div>
             {{ t('resend.textCount') }}: {{ currentProgress.exportedTextMessages }} •
             {{ t('resend.mediaCount') }}:
             {{ currentProgress.exportedMediaMessages }}
           </div>
-          <div v-if="currentProgress.failedMessages > 0" class="text-red-500">
+          <div v-if="currentProgress.failedMessages > 0" class="text-red-700 dark:text-red-300">
             {{ t('resend.failedCount') }}: {{ currentProgress.failedMessages }}
           </div>
         </div>
@@ -890,7 +876,8 @@ function formatBytes(bytes: number): string {
     <!-- Step 6: Complete -->
     <template v-else-if="step === 'complete'">
       <div class="text-center py-12">
-        <div class="text-4xl mb-4">✅</div>
+        <CircleAlert v-if="currentProgress?.failedMessages" :size="40" class="mx-auto mb-4 text-amber-700 dark:text-amber-300" />
+        <CircleCheck v-else :size="40" class="mx-auto mb-4 text-green-600 dark:text-green-400" />
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           {{ t('resend.resendComplete') }}
         </h2>
@@ -898,11 +885,11 @@ function formatBytes(bytes: number): string {
           {{ t('resend.successMessage', { count: sentCount, chat: selectedTarget?.title }) }}
         </p>
 
-        <div v-if="currentProgress?.failedMessages" class="text-sm text-amber-600 mb-4">
+        <div v-if="currentProgress?.failedMessages" class="text-sm text-amber-700 dark:text-amber-300 mb-4">
           {{ t('resend.failedMessage', { count: currentProgress.failedMessages }) }}
         </div>
 
-        <div class="flex gap-3 justify-center">
+        <div class="flex flex-wrap gap-3 justify-center">
           <router-link
             to="/"
             class="px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 transition-colors duration-100"

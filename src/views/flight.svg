@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="210" viewBox="0 0 620 210" fill="none">
+  <defs>
+    <path id="cloud" d="M0 25a15 15 0 0 1 19-12 24 24 0 0 1 45-3 17 17 0 0 1 24 15Z"/>
+    <path id="pine" d="M0 0l-6 16 3-1-7 14 5-2-9 19 10-3-11 18 14-3 1 10 1-10 14 3-11-18 10 3-9-19 5 2-7-14 3 1Z"/>
+    <path id="glint" d="M0-6Q.6-.6 5 0 .6.6 0 6-.6.6-5 0-.6-.6 0-6"/>
+    <linearGradient id="light" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#58beff"/><stop offset="1" stop-color="#a7e5ff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#1150c9"/><stop offset="1" stop-color="#1f9fff"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="1" x2=".85" y2="0">
+      <stop stop-color="#0072f0"/><stop offset="1" stop-color="#4ec8ff"/>
+    </linearGradient>
+    <linearGradient id="veil">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".47" stop-color="white"/>
+    </linearGradient>
+    <mask id="haze"><path fill="url(#veil)" d="M0 0h620v210H0z"/></mask>
+  </defs>
+  <g mask="url(#haze)">
+    <circle cx="505" cy="261" r="257" fill="#b8dfff" opacity=".32"/>
+    <circle cx="505" cy="261" r="230" fill="#addefe" opacity=".32"/>
+    <circle cx="508" cy="56" r="27" fill="#fff" opacity=".25"/>
+    <circle cx="508" cy="56" r="20" fill="#ffc467"/>
+    <g fill="#fff">
+      <use xlink:href="#cloud" transform="translate(147 42) scale(.8)" opacity=".85"/>
+      <use xlink:href="#cloud" transform="translate(459 58) scale(.75)" opacity=".88"/>
+      <use xlink:href="#cloud" transform="translate(561 15) scale(1.3)" opacity=".7"/>
+      <use xlink:href="#cloud" transform="translate(4 84) scale(1.5)" opacity=".7"/>
+      <use xlink:href="#cloud" transform="translate(206 129) scale(.54)" opacity=".85"/>
+      <use xlink:href="#cloud" transform="translate(435 103) scale(.44)"/>
+      <use xlink:href="#glint" x="332" y="27"/>
+      <use xlink:href="#glint" x="135" y="81"/>
+      <use xlink:href="#glint" x="527" y="30"/>
+      <path d="M107 68h53m23 0h27m255 15h26m-302 66h50m265-66h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <path fill="#cee5ff" d="M0 189l100-27 21 5 67-14 36 8 40-18 17 4 37-20 44 29 66-28 29 6 30-13 24 4 57-42 52 38v88H0Z"/>
+    <path fill="#b2d9ff" d="M113 210l122-37 47-5 33-13 22 3 62-22 21 3 15-8 30 5 20-14 16-1 19-22 14-3 19-26 14 12 15 3 25 16 13-6v115Z"/>
+    <path fill="#8dc6ff" d="M553 70l-15 37-14 7-12 22-62 55h170v-96l-13 6-25-16-15-3Z"/>
+    <path fill="#f8fcff" d="M553 70l-19 26-14 3-19 22 15-8 9-1 10-8 4 7 14-21 7 5 8-2 10 7 6-1 19 12-13-16-8-6-10-3-7-7Z"/>
+    <path fill="#97caff" d="M34 210l108-18 57 3 27-11 22 2 56-16 60-11 36 6 26-18 39-5 31-8 27 2 22-10 17 6 58-8v86Z"/>
+    <path fill="#77b9fa" d="M214 210l106-19 22 1 54-16 45-3 17-7 30-4 33-19 22-1 24-18 15-1 38-24v111Z"/>
+    <path fill="#529ff1" d="M338 210l58-13 48-3 48-16 32-5 15-9 41-3 40-21v70Z"/>
+    <g fill="#529ff1">
+      <use xlink:href="#pine" transform="translate(483 157) scale(.42)"/>
+      <use xlink:href="#pine" transform="translate(493 150) scale(.54)"/>
+      <use xlink:href="#pine" transform="translate(505 155) scale(.42)"/>
+      <use xlink:href="#pine" transform="translate(514 159) scale(.3)"/>
+      <use xlink:href="#pine" transform="translate(532 133) scale(.69)"/>
+      <use xlink:href="#pine" transform="translate(549 125) scale(.76)"/>
+      <use xlink:href="#pine" transform="translate(562 140) scale(.45)"/>
+    </g>
+    <g fill="#307ddd">
+      <path d="M440 210l39-6 15-6 30-6 24-12 20-2 52-19v51Z"/>
+      <use xlink:href="#pine" transform="translate(506 180) scale(.36)"/>
+      <use xlink:href="#pine" transform="translate(526 160) scale(.65)"/>
+      <use xlink:href="#pine" transform="translate(543 166) scale(.4)"/>
+      <use xlink:href="#pine" transform="translate(573 115) scale(1.25)"/>
+      <use xlink:href="#pine" transform="translate(596 99) scale(1.48)"/>
+      <use xlink:href="#pine" transform="translate(619 72) scale(1.8)"/>
+    </g>
+  </g>
+  <path d="M10 146C94 88 121 164 151 171c45 11 66-72 21-66-48 6 17 121 150 21" stroke="#429bfa" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="5 7"/>
+  <circle cx="10" cy="146" r="4" fill="#499df8"/>
+  <g fill="#4ba4ff">
+    <use xlink:href="#glint" transform="translate(237 85) scale(1.1)"/>
+    <use xlink:href="#glint" transform="translate(451 44) scale(.85)"/>
+    <use xlink:href="#glint" transform="translate(303 145) scale(.65)"/>
+    <circle cx="465" cy="22" r="2"/>
+    <circle cx="261" cy="49" r="2"/>
+    <circle cx="218" cy="110" r="2"/>
+  </g>
+  <g stroke-linecap="round" stroke="#fff" stroke-width="3">
+    <path d="M269 133l37-17m-5 23 14-8m-52-3-5 2"/>
+  </g>
+  <!-- Each face of the folded sheet shares the same nose. -->
+  <path d="M261 86Q257 84 263 82L429 26q4-1 3 3l-38 121q-1 4-4 2l-41-29-27 16-11-38Z" fill="#739dd2" opacity=".18" transform="translate(0 9)"/>
+  <path d="M261 86Q256 84 263 82L429 26q4-1 3 2L312 102Z" fill="url(#light)"/>
+  <path d="M311 101L431 26 322 139Z" fill="url(#fold)"/>
+  <path d="M322 139l10-30 99-83Z" fill="#dff5ff"/>
+  <path d="M322 139l10-30 25 12Z" fill="#1648ac"/>
+  <path d="M331 110l100-84q2 0 1 4l-38 120q-1 4-5 1Z" fill="url(#wing)"/>
+  <path d="M261 83l169-57-119 75 105-70-154 54Z" fill="#fff" opacity=".75"/>
+  <path d="M331 110l99-83-95 83 54 41Z" fill="#b9ebff"/>
+</svg>

@@ -29,7 +29,7 @@
   "chatSelector": {
     "title": "Seleccionar chats",
     "search": "Buscar chats",
-    "searchPlaceholder": "Buscar por nombre o usuario...",
+    "searchPlaceholder": "Nombre o usuario",
     "chatTypes": "Tipos de chat",
     "moreFilters": "Más filtros",
     "publicOnly": "Solo chats públicos",
@@ -65,33 +65,28 @@
     }
   },
   "landing": {
-    "title": "Telegram Power Toolset",
-    "subtitle": "Funciones avanzadas para Telegram no disponibles en aplicaciones oficiales. 100% en el dispositivo, código abierto y enfocado en la privacidad.",
-    "welcome": "¡Bienvenido!",
-    "welcomeText": "Haga clic en cualquier herramienta a continuación para comenzar. Se le pedirá que conecte su cuenta de Telegram.",
-    "accountsConnected": "{count} cuenta conectada | {count} cuentas conectadas",
-    "switchAccountHint": "Cambiar a una cuenta de {type} para usar",
-    "addAccountHint": "Añadir un {type} para usar",
+    "title": "Sus herramientas para Telegram",
+    "subtitle": "Gestione mensajes, canales y copias de seguridad en un solo lugar.",
+    "local": "Funciona en su navegador",
+    "openSource": "Código abierto",
+    "noTracking": "Sin seguimiento",
+    "connect": "Conectar cuenta",
+    "allTools": "Todas las herramientas",
+    "favorites": "Favoritas",
+    "favorite": "Añadir «{tool}» a favoritas",
+    "emptyFavorites": "Seleccione la estrella junto a una herramienta para añadirla aquí.",
+    "search": "Buscar herramientas",
+    "grid": "Vista de cuadrícula",
+    "list": "Vista de lista",
+    "light": "Cambiar al modo claro",
+    "dark": "Cambiar al modo oscuro",
+    "contribute": "Colaborar",
+    "loadFailed": "No se pudieron cargar las herramientas de la cuenta.",
+    "language": "Idioma",
+    "switchAccountHint": "Cambiar a una {type} para usar esta herramienta",
+    "addAccountHint": "Añadir una {type} para usar esta herramienta",
     "userAccountType": "cuenta de usuario",
-    "botTokenType": "token de bot",
-    "contributeCard": {
-      "name": "Añada su Herramienta",
-      "description": "¿Tiene una idea? Contribuya con un nuevo módulo a este proyecto"
-    },
-    "features": {
-      "private": {
-        "title": "100% Privado",
-        "text": "Todo se ejecuta en su navegador. Sin servidores, sin seguimiento, sin recopilación de datos."
-      },
-      "localStorage": {
-        "title": "Almacenamiento Local",
-        "text": "Sus datos se almacenan en su navegador. Exporte en cualquier momento como archivos ZIP."
-      },
-      "openSource": {
-        "title": "Código Abierto",
-        "text": "Totalmente transparente. Revise, audite o contribuya al código."
-      }
-    }
+    "botTokenType": "token de bot"
   },
   "accounts": {
     "notLoggedIn": "No ha iniciado sesión",
@@ -130,7 +125,7 @@
     "enterValidToken": "Ingrese un token válido",
     "accountAdded": "¡Cuenta añadida!",
     "redirecting": "Redirigiendo...",
-    "privacyNote": "Sus credenciales se guardan localmente en su navegador y nunca se envían a ningún servidor.",
+    "privacyNote": "Sus datos de acceso se cifran en este navegador. La aplicación se conecta directamente a Telegram.",
     "continue": "Continuar",
     "back": "Atrás",
     "botTokenTab": "Token de bot",
@@ -194,7 +189,7 @@
     },
     "success": "¡Cuenta Añadida!",
     "redirecting": "Redirigiendo...",
-    "privacyNote": "Sus credenciales se almacenan localmente en su navegador y nunca se envían a ningún servidor.",
+    "privacyNote": "Sus datos de acceso se cifran en este navegador. La aplicación se conecta directamente a Telegram.",
     "validation": {
       "apiId": "El API ID debe ser un número positivo",
       "apiHash": "El API Hash debe tener al menos 10 caracteres",
@@ -336,6 +331,10 @@
     "subscriptions": {
       "name": "Suscripciones a canales",
       "description": "Busque canales y cancele una o varias suscripciones a la vez"
+    },
+    "backups": {
+      "name": "Copias de seguridad",
+      "description": "Consulte y descargue las exportaciones guardadas en este navegador."
     },
     "deleteTrace": {
       "name": "Eliminar mis mensajes",
@@ -523,7 +522,7 @@
     "contentUnavailableHint": "El navegador eliminó los datos de esta copia. Solo queda el resumen: elimínala y vuelve a exportar desde Telegram."
   },
   "privacy": {
-    "footer": "100% en el dispositivo. Ningún dato sale de su navegador.",
+    "footer": "Conexión directa a Telegram. Sin seguimiento.",
     "viewSource": "Ver Código Fuente",
     "modalTitle": "Su Privacidad Importa",
     "modalText": "Esta herramienta se ejecuta completamente en su navegador:",

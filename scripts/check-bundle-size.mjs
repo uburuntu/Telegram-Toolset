@@ -13,17 +13,19 @@ const reportPath = resolve(rootDir, 'bundle-size-report.json')
 
 const budgets = {
   largestJsAsset: {
-    rawBytes: 1_350_000,
-    gzipBytes: 400_000,
+    rawBytes: 1_200_000,
+    gzipBytes: 300_000,
   },
   totalJs: {
-    // mtcute 0.32 adds about 69 kB of minified TL schema. Keep the gzip cap unchanged.
-    rawBytes: 1_850_000,
+    // Includes lazy tools, the Telegram client and individual Lucide icons.
+    // The production smoke test also caps the initial catalog at 300 kB.
+    rawBytes: 1_880_000,
     gzipBytes: 525_000,
   },
   totalCss: {
-    rawBytes: 50_000,
-    gzipBytes: 10_000,
+    // Includes the responsive catalog, both themes, and all lazy routes.
+    rawBytes: 60_000,
+    gzipBytes: 11_000,
   },
   // Ceiling every code-split locale chunk must stay under. Only the largest locale counts toward the
   // JS download budget (a user fetches one locale), so this per-locale cap is what actually guards

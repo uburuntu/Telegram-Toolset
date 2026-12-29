@@ -5,116 +5,123 @@
  * To add a new module, add an entry to this array.
  */
 
+import {
+  Archive,
+  CalendarClock,
+  Download,
+  Megaphone,
+  Send,
+  Sparkles,
+  Trash2,
+  UserRound,
+} from '@lucide/vue'
+import type { RouteRecordRaw } from 'vue-router'
 import type { ToolModule } from '@/types'
 
 export const modules: ToolModule[] = [
   {
     id: 'account-info',
-    name: 'Account Info',
-    description: 'Inspect profile, security, sessions, and bot capabilities',
-    icon: 'user',
+    messages: 'accountInfo',
+    icon: UserRound,
+    iconClass: 'bg-blue-50 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
     accountType: 'any',
     route: {
       path: '/account-info',
       name: 'account-info',
       component: () => import('./account-info/AccountInfoView.vue'),
-      meta: { requiresAuth: true, accountType: 'any' },
     },
   },
   {
     id: 'export-deleted',
-    name: 'Export Deleted Messages',
-    description: 'Save deleted messages from channels/groups you admin',
-    icon: 'download',
+    messages: 'exportDeleted',
+    icon: Download,
+    iconClass: 'bg-violet-50 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300',
     accountType: 'user',
     route: {
       path: '/export',
       name: 'export',
       component: () => import('./export-deleted/ExportView.vue'),
-      meta: { requiresAuth: true, accountType: 'user' },
     },
     requiredPermissions: ['admin_log'],
   },
   {
     id: 'resend',
-    name: 'Resend Messages',
-    description: 'Re-send previously exported messages to any chat',
-    icon: 'send',
+    messages: 'resend',
+    icon: Send,
+    iconClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300',
     // Resend requires MTProto sendMessage, which is only available for user accounts.
     accountType: 'user',
     route: {
       path: '/resend',
       name: 'resend',
       component: () => import('./resend/ResendView.vue'),
-      meta: { requiresAuth: true, accountType: 'user' },
     },
     requiredPermissions: ['send_messages'],
   },
   {
     id: 'scheduled',
-    name: 'Scheduled Messages',
-    description: 'View and manage your scheduled messages across all chats',
-    icon: 'clock',
+    messages: 'scheduled',
+    icon: CalendarClock,
+    iconClass: 'bg-orange-50 text-orange-600 dark:bg-orange-900/40 dark:text-orange-300',
     accountType: 'user',
     route: {
       path: '/scheduled',
       name: 'scheduled',
       component: () => import('./scheduled/ScheduledView.vue'),
-      meta: { requiresAuth: true, accountType: 'user' },
     },
   },
   {
     id: 'subscriptions',
-    name: 'Channel Subscriptions',
-    description: 'Find channels and unsubscribe from one or several at once',
-    icon: 'channel',
+    messages: 'subscriptions',
+    icon: Megaphone,
+    iconClass: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-900/40 dark:text-cyan-300',
     accountType: 'user',
     route: {
       path: '/subscriptions',
       name: 'subscriptions',
       component: () => import('./subscriptions/SubscriptionsView.vue'),
-      meta: { requiresAuth: true, accountType: 'user' },
+    },
+  },
+  {
+    id: 'backups',
+    messages: 'backups',
+    icon: Archive,
+    iconClass: 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+    accountType: 'user',
+    route: {
+      path: '/backups',
+      name: 'backups',
+      component: () => import('@/views/BackupsView.vue'),
     },
   },
   {
     id: 'delete-trace',
-    name: 'Delete My Messages',
-    description: 'Find and remove messages you sent in selected chats',
-    icon: 'eraser',
+    messages: 'deleteTrace',
+    icon: Trash2,
+    iconClass: 'bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300',
     accountType: 'user',
     route: {
       path: '/delete-trace',
       name: 'delete-trace',
       component: () => import('./delete-trace/DeleteTraceView.vue'),
-      meta: { requiresAuth: true, accountType: 'user' },
     },
   },
   {
     id: 'llm-export',
-    name: 'LLM Context Export',
-    description: 'Export chat history formatted for AI assistants like Claude',
-    icon: 'sparkles',
+    messages: 'llmExport',
+    icon: Sparkles,
+    iconClass: 'bg-purple-50 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300',
     accountType: 'user',
     route: {
       path: '/llm-export',
       name: 'llm-export',
       component: () => import('./llm-export/LlmExportView.vue'),
-      meta: { requiresAuth: true, accountType: 'user' },
     },
   },
 ]
 
-/**
- * Placeholder for the "contribute" card shown on the landing page.
- * This is not a real module - it links to the GitHub repo.
- */
-export const contributeCard = {
-  id: 'contribute',
-  name: 'Add Your Tool',
-  description: 'Have an idea? Contribute a new module to this project',
-  icon: 'plus',
-  url: 'https://github.com/uburuntu/Telegram-Toolset#adding-a-new-tool',
-}
+export const repositoryUrl = 'https://github.com/uburuntu/Telegram-Toolset'
+export const contributeUrl = `${repositoryUrl}#adding-a-new-tool`
 
 /**
  * Get module by ID
@@ -126,8 +133,11 @@ export function getModule(id: string): ToolModule | undefined {
 /**
  * Get all module routes for Vue Router
  */
-export function getModuleRoutes() {
-  return modules.map((m) => m.route)
+export function getModuleRoutes(): RouteRecordRaw[] {
+  return modules.map(({ route, accountType }) => ({
+    ...route,
+    meta: { requiresAuth: true, accountType },
+  }))
 }
 
 /**

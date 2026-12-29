@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import { CircleAlert, CircleCheck, Download, Info, LoaderCircle } from '@lucide/vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import FloodWaitIndicator from '@/components/common/FloodWaitIndicator.vue'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import ChatSelector from '@/components/telegram/ChatSelector.vue'
 import type { ChatSelectorConfig } from '@/components/telegram/chat-selector'
 import { exportService } from '@/services/export/export-service'
 import { zipGenerator } from '@/services/export/zip-generator'
 import { backupManager } from '@/services/storage/backup-manager'
 import { quotaManager } from '@/services/storage/quota'
-import { telegramService } from '@/services/telegram/client'
+import { telegramAuthGateway, telegramDialogsGateway } from '@/services/telegram/gateway'
 import { formatDuration } from '@/services/telegram/rate-limiter'
 import { useAccountsStore, useBackupsStore, useUiStore } from '@/stores'
 import type { BackupWithMessages, ChatInfo, ExportConfig, ExportProgress } from '@/types'
@@ -205,7 +208,7 @@ async function loadChats() {
   error.value = ''
 
   try {
-    const loadedChats = await telegramService.getDialogs(100)
+    const loadedChats = await telegramDialogsGateway.getDialogs(100)
     if (requestId !== chatsRequestId || accountsStore.activeAccountId !== accountId) {
       return
     }
@@ -271,7 +274,7 @@ async function handleManualReconnect() {
   error.value = ''
 
   try {
-    await telegramService.manualReconnect()
+    await telegramAuthGateway.manualReconnect()
     uiStore.showToast('success', t('export.reconnectSuccess'))
 
     // Go back to configure step to retry
@@ -445,14 +448,7 @@ async function downloadAsZip() {
   <div class="max-w-2xl mx-auto py-8 px-4">
     <!-- Step 1: Select Chat -->
     <template v-if="step === 'select-chat'">
-      <header class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          {{ t('export.title') }}
-        </h1>
-        <p class="text-gray-600 dark:text-gray-400">
-          {{ t('export.selectChat') }}
-        </p>
-      </header>
+      <ToolHeader tool="export-deleted" :title="t('export.title')" :subtitle="t('export.selectChat')" />
 
       <ChatSelector
         input-id="export-chat-search"
@@ -478,13 +474,13 @@ async function downloadAsZip() {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('export.configure') }}
         </h1>
         <p class="text-gray-600 dark:text-gray-400">
-          {{ t('export.exportingFrom') }} <strong>{{ selectedChat?.title }}</strong>
+          {{ t('export.exportingFrom') }} <strong class="wrap-anywhere"><bdi>{{ selectedChat?.title }}</bdi></strong>
         </p>
       </header>
 
@@ -502,7 +498,7 @@ async function downloadAsZip() {
                 <div class="font-medium text-sm text-gray-900 dark:text-white">
                   {{ t('export.allContent') }}
                 </div>
-                <div class="text-xs text-gray-500">{{ t('export.allContentDesc') }}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{{ t('export.allContentDesc') }}</div>
               </div>
             </label>
             <label
@@ -513,7 +509,7 @@ async function downloadAsZip() {
                 <div class="font-medium text-sm text-gray-900 dark:text-white">
                   {{ t('export.textOnly') }}
                 </div>
-                <div class="text-xs text-gray-500">{{ t('export.textOnlyDesc') }}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{{ t('export.textOnlyDesc') }}</div>
               </div>
             </label>
             <label
@@ -524,7 +520,7 @@ async function downloadAsZip() {
                 <div class="font-medium text-sm text-gray-900 dark:text-white">
                   {{ t('export.mediaOnly') }}
                 </div>
-                <div class="text-xs text-gray-500">{{ t('export.mediaOnlyDesc') }}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{{ t('export.mediaOnlyDesc') }}</div>
               </div>
             </label>
           </div>
@@ -540,13 +536,13 @@ async function downloadAsZip() {
               <div class="font-medium text-sm text-gray-900 dark:text-white">
                 {{ t('export.dateFilter') }}
               </div>
-              <div class="text-xs text-gray-500">
+              <div class="text-xs text-gray-500 dark:text-gray-400">
                 {{ t('export.dateFilterDesc') }}
               </div>
             </div>
           </label>
 
-          <div v-if="useDateFilter" class="mt-3 pl-10 space-y-3">
+          <div v-if="useDateFilter" class="mt-3 sm:ps-10 space-y-3">
             <!-- Quick presets -->
             <div class="flex flex-wrap gap-2">
               <button
@@ -565,12 +561,13 @@ async function downloadAsZip() {
             </div>
 
             <!-- Custom date inputs -->
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                <label for="export-fromDate" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                   {{ t('export.fromDate') }}
                 </label>
                 <input
+                  id="export-fromDate"
                   v-model="minDate"
                   type="date"
                   @input="datePreset = 'custom'"
@@ -578,10 +575,11 @@ async function downloadAsZip() {
                 />
               </div>
               <div>
-                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                <label for="export-toDate" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                   {{ t('export.toDate') }}
                 </label>
                 <input
+                  id="export-toDate"
                   v-model="maxDate"
                   type="date"
                   @input="datePreset = 'custom'"
@@ -605,7 +603,7 @@ async function downloadAsZip() {
               <div class="font-medium text-sm text-gray-900 dark:text-white">
                 {{ t('export.downloadZip') }}
               </div>
-              <div class="text-xs text-gray-500">
+              <div class="text-xs text-gray-500 dark:text-gray-400">
                 {{ t('export.downloadZipDesc') }}
               </div>
             </div>
@@ -617,7 +615,7 @@ async function downloadAsZip() {
           class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
         >
           <div class="flex gap-3">
-            <span class="text-blue-600">ℹ️</span>
+            <Info :size="18" class="shrink-0 text-blue-600 dark:text-blue-300" />
             <div class="text-sm text-blue-800 dark:text-blue-300">
               <p class="mb-1">
                 <strong>{{ t('export.parallelInfo') }}</strong>
@@ -649,7 +647,7 @@ async function downloadAsZip() {
           @click="goBack"
           class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-3 transition-colors duration-100"
         >
-          ← {{ t('common.back') }}
+          <span aria-hidden="true" class="inline-block rtl:rotate-180">←</span> {{ t('common.back') }}
         </button>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           {{ t('export.confirmTitle') }}
@@ -663,13 +661,13 @@ async function downloadAsZip() {
           class="p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800"
         >
           <div class="space-y-3">
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
               <span class="text-sm text-gray-600 dark:text-gray-400">{{ t('export.chat') }}:</span>
               <span class="font-medium text-gray-900 dark:text-white">
-                {{ selectedChat?.title }}
+                <bdi>{{ selectedChat?.title }}</bdi>
               </span>
             </div>
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
               <span class="text-sm text-gray-600 dark:text-gray-400"
                 >{{ t('export.exportMode') }}:</span
               >
@@ -685,13 +683,15 @@ async function downloadAsZip() {
             </div>
             <div
               v-if="useDateFilter && (minDate || maxDate)"
-              class="flex justify-between items-center"
+              class="flex flex-wrap justify-between items-center gap-2 wrap-anywhere"
             >
               <span class="text-sm text-gray-600 dark:text-gray-400"
                 >{{ t('export.dateRange') }}:</span
               >
               <span class="font-medium text-gray-900 dark:text-white">
-                {{ minDate || t('export.any') }} → {{ maxDate || t('export.any') }}
+                <bdi>{{ minDate || t('export.any') }}</bdi>
+                <span class="inline-block rtl:rotate-180">→</span>
+                <bdi>{{ maxDate || t('export.any') }}</bdi>
               </span>
             </div>
           </div>
@@ -717,7 +717,7 @@ async function downloadAsZip() {
           class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
         >
           <div class="flex gap-3">
-            <span class="text-blue-600">ℹ️</span>
+            <Info :size="18" class="shrink-0 text-blue-600 dark:text-blue-300" />
             <div class="text-sm text-blue-800 dark:text-blue-300">
               <p>{{ t('export.exportWarning') }}</p>
             </div>
@@ -753,30 +753,16 @@ async function downloadAsZip() {
         ></div>
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">{{ phaseLabel }}</h2>
 
-        <div v-if="floodWaitSeconds > 0" class="text-amber-600 mb-3">
-          <div class="flex items-center justify-center gap-2">
-            <span class="animate-pulse">⏳</span>
-            <span>{{ t('export.rateLimited', { seconds: floodWaitRemaining }) }}</span>
-          </div>
-          <!-- Countdown progress bar -->
-          <div
-            class="w-full max-w-xs mx-auto h-1.5 bg-amber-200 dark:bg-amber-900 rounded-full overflow-hidden mt-2"
-          >
-            <div
-              class="h-full bg-amber-500 transition-all duration-1000 ease-linear"
-              :style="{
-                width: `${((floodWaitSeconds - floodWaitRemaining) / floodWaitSeconds) * 100}%`,
-              }"
-            ></div>
-          </div>
-        </div>
+        <FloodWaitIndicator :seconds="floodWaitSeconds" :remaining="floodWaitRemaining">
+          {{ t('export.rateLimited', { seconds: floodWaitRemaining }) }}
+        </FloodWaitIndicator>
 
         <div class="text-2xl font-bold text-blue-600 mb-3">
           {{ currentProgress?.processedMessages ?? 0 }}
           <span v-if="currentProgress?.totalMessages" class="text-gray-400">
             / {{ currentProgress.totalMessages }}
           </span>
-          <span class="text-base font-normal text-gray-500">
+          <span class="text-base font-normal text-gray-500 dark:text-gray-400">
             {{ ' ' + t('export.messages', { count: currentProgress?.totalMessages || 0 }) }}
           </span>
         </div>
@@ -793,18 +779,18 @@ async function downloadAsZip() {
         </div>
 
         <!-- Stats -->
-        <div class="text-xs text-gray-500 space-y-1">
+        <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
           <div v-if="currentProgress?.exportedTextMessages">
-            📝 {{ t('export.textMessages', { count: currentProgress.exportedTextMessages }) }}
+            {{ t('export.textMessages', { count: currentProgress.exportedTextMessages }) }}
           </div>
           <div v-if="currentProgress?.exportedMediaMessages">
-            📎 {{ t('export.mediaDownloaded', { count: currentProgress.exportedMediaMessages }) }}
+            {{ t('export.mediaDownloaded', { count: currentProgress.exportedMediaMessages }) }}
           </div>
-          <div v-if="currentProgress?.failedMessages" class="text-red-500">
-            ❌ {{ t('export.failed', { count: currentProgress.failedMessages }) }}
+          <div v-if="currentProgress?.failedMessages" class="text-red-700 dark:text-red-300">
+            {{ t('export.failed', { count: currentProgress.failedMessages }) }}
           </div>
-          <div v-if="estimatedTimeRemaining" class="text-blue-600 mt-2">
-            ⏱️ {{ t('export.remaining', { time: estimatedTimeRemaining }) }}
+          <div v-if="estimatedTimeRemaining" class="text-blue-700 dark:text-blue-300 mt-2">
+            {{ t('export.remaining', { time: estimatedTimeRemaining }) }}
           </div>
         </div>
 
@@ -818,13 +804,13 @@ async function downloadAsZip() {
           </p>
           <div class="flex justify-center gap-3">
             <button
-              v-if="telegramService.canManualReconnect()"
+              v-if="telegramAuthGateway.canManualReconnect()"
               @click="handleManualReconnect"
               :disabled="isReconnecting"
               class="px-4 py-2 rounded-md font-medium text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-100"
             >
               <span v-if="isReconnecting">{{ t('export.reconnecting') }}</span>
-              <span v-else>🔄 {{ t('export.reconnect') }}</span>
+              <span v-else>{{ t('export.reconnect') }}</span>
             </button>
             <button
               @click="goBack"
@@ -848,11 +834,12 @@ async function downloadAsZip() {
     <!-- Step 4: Complete -->
     <template v-else-if="step === 'complete'">
       <div class="text-center py-12">
-        <div class="text-4xl mb-4">✅</div>
+        <CircleAlert v-if="currentProgress?.failedMessages" :size="40" class="mx-auto mb-4 text-amber-700 dark:text-amber-300" />
+        <CircleCheck v-else :size="40" class="mx-auto mb-4 text-green-600 dark:text-green-400" />
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           {{ t('export.exportComplete') }}
         </h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2 wrap-anywhere">
           {{
             t('export.successMessage', {
               count: currentProgress?.processedMessages ?? 0,
@@ -861,15 +848,15 @@ async function downloadAsZip() {
           }}
         </p>
 
-        <div class="text-xs text-gray-500 mb-6 space-y-1">
+        <div class="text-xs text-gray-500 dark:text-gray-400 mb-6 space-y-1">
           <div v-if="currentProgress?.exportedTextMessages">
-            📝 {{ t('export.textMessages', { count: currentProgress.exportedTextMessages }) }}
+            {{ t('export.textMessages', { count: currentProgress.exportedTextMessages }) }}
           </div>
           <div v-if="currentProgress?.exportedMediaMessages">
-            📎 {{ t('export.mediaFiles', { count: currentProgress.exportedMediaMessages }) }}
+            {{ t('export.mediaFiles', { count: currentProgress.exportedMediaMessages }) }}
           </div>
-          <div v-if="currentProgress?.failedMessages" class="text-amber-600">
-            ⚠️ {{ t('export.failedSkip', { count: currentProgress.failedMessages }) }}
+          <div v-if="currentProgress?.failedMessages" class="text-amber-700 dark:text-amber-300">
+            {{ t('export.failedSkip', { count: currentProgress.failedMessages }) }}
           </div>
         </div>
 
@@ -880,10 +867,9 @@ async function downloadAsZip() {
             :disabled="isDownloadingZip"
             class="px-4 py-2 rounded-md font-medium text-sm bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-100 flex items-center gap-2"
           >
-            <span v-if="isDownloadingZip" class="animate-spin">⏳</span>
-            <span>{{
-              isDownloadingZip ? t('export.generating') : '📥 ' + t('export.downloadZipBtn')
-            }}</span>
+            <LoaderCircle v-if="isDownloadingZip" :size="16" class="animate-spin" />
+            <Download v-else :size="16" />
+            {{ isDownloadingZip ? t('export.generating') : t('export.downloadZipBtn') }}
           </button>
           <router-link
             to="/backups"

@@ -29,7 +29,7 @@
   "chatSelector": {
     "title": "Pilih chat",
     "search": "Cari chat",
-    "searchPlaceholder": "Cari berdasarkan nama atau nama pengguna...",
+    "searchPlaceholder": "Nama atau nama pengguna",
     "chatTypes": "Jenis chat",
     "moreFilters": "Filter lainnya",
     "publicOnly": "Hanya chat publik",
@@ -65,33 +65,28 @@
     }
   },
   "landing": {
-    "title": "Telegram Power Toolset",
-    "subtitle": "Fitur canggih untuk Telegram yang tidak tersedia di aplikasi resmi. 100% di perangkat, sumber terbuka, dan fokus pada privasi.",
-    "welcome": "Selamat Datang!",
-    "welcomeText": "Klik alat apa pun di bawah ini untuk memulai. Anda akan diminta menghubungkan akun Telegram Anda.",
-    "accountsConnected": "{count} akun terhubung",
-    "switchAccountHint": "Beralih ke akun {type} untuk menggunakan",
-    "addAccountHint": "Tambahkan {type} untuk menggunakan",
+    "title": "Kumpulan alat Telegram Anda",
+    "subtitle": "Kelola pesan, kanal, dan cadangan di satu tempat.",
+    "local": "Berjalan di browser Anda",
+    "openSource": "Sumber terbuka",
+    "noTracking": "Tanpa pelacakan",
+    "connect": "Hubungkan akun",
+    "allTools": "Semua alat",
+    "favorites": "Favorit",
+    "favorite": "Tambahkan {tool} ke favorit",
+    "emptyFavorites": "Pilih bintang di samping alat untuk menambahkannya ke sini.",
+    "search": "Cari alat",
+    "grid": "Tampilan kisi",
+    "list": "Tampilan daftar",
+    "light": "Beralih ke mode terang",
+    "dark": "Beralih ke mode gelap",
+    "contribute": "Berkontribusi",
+    "loadFailed": "Gagal memuat alat untuk akun ini.",
+    "language": "Bahasa",
+    "switchAccountHint": "Beralih ke {type} untuk menggunakan alat ini",
+    "addAccountHint": "Tambahkan {type} untuk menggunakan alat ini",
     "userAccountType": "akun pengguna",
-    "botTokenType": "token bot",
-    "contributeCard": {
-      "name": "Tambahkan Alat Anda",
-      "description": "Punya ide? Berkontribusi modul baru untuk proyek ini"
-    },
-    "features": {
-      "private": {
-        "title": "100% Pribadi",
-        "text": "Semuanya berjalan di browser Anda. Tidak ada server, pelacakan, atau pengumpulan data."
-      },
-      "localStorage": {
-        "title": "Penyimpanan Lokal",
-        "text": "Data Anda disimpan di browser Anda. Ekspor kapan saja sebagai file ZIP."
-      },
-      "openSource": {
-        "title": "Sumber terbuka",
-        "text": "Sepenuhnya transparan. Tinjau, audit, atau berkontribusi pada kode."
-      }
-    }
+    "botTokenType": "token bot"
   },
   "accounts": {
     "notLoggedIn": "Belum masuk",
@@ -130,7 +125,7 @@
     "enterValidToken": "Masukkan token yang valid",
     "accountAdded": "Akun ditambahkan!",
     "redirecting": "Mengalihkan...",
-    "privacyNote": "Kredensial Anda disimpan secara lokal di browser dan tidak pernah dikirim ke server mana pun.",
+    "privacyNote": "Data login Anda dienkripsi di browser ini. Aplikasi terhubung langsung ke Telegram.",
     "continue": "Lanjutkan",
     "back": "Kembali",
     "botTokenTab": "Token bot",
@@ -194,7 +189,7 @@
     },
     "success": "Akun Ditambahkan!",
     "redirecting": "Mengalihkan...",
-    "privacyNote": "Kredensial Anda disimpan secara lokal di browser Anda dan tidak pernah dikirim ke server mana pun.",
+    "privacyNote": "Data login Anda dienkripsi di browser ini. Aplikasi terhubung langsung ke Telegram.",
     "validation": {
       "apiId": "API ID harus berupa angka positif",
       "apiHash": "API Hash harus berisi setidaknya 10 karakter",
@@ -336,6 +331,10 @@
     "subscriptions": {
       "name": "Langganan kanal",
       "description": "Cari kanal dan berhenti berlangganan satu atau beberapa kanal sekaligus"
+    },
+    "backups": {
+      "name": "Cadangan",
+      "description": "Lihat dan unduh hasil ekspor yang tersimpan di browser ini."
     },
     "deleteTrace": {
       "name": "Hapus pesan saya",
@@ -523,7 +522,7 @@
     "contentUnavailableHint": "Data cadangan ini dihapus oleh peramban. Hanya ringkasan yang tersisa — hapus dan ekspor lagi dari Telegram."
   },
   "privacy": {
-    "footer": "100% pada perangkat. Tidak ada data yang meninggalkan browser Anda.",
+    "footer": "Terhubung langsung ke Telegram. Tanpa pelacakan.",
     "viewSource": "Lihat Kode Sumber",
     "modalTitle": "Privasi Anda Penting",
     "modalText": "Alat ini berjalan sepenuhnya di browser Anda:",

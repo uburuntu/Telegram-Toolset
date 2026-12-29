@@ -15,7 +15,8 @@ async function storeAccount(page: Page, type: 'user' | 'bot'): Promise<void> {
       lastUsedAt: '2026-07-30T18:00:00.000Z',
     }
 
-    localStorage.setItem('telegram_accounts', JSON.stringify([account]))
+    const saved = JSON.parse(localStorage.getItem('telegram_accounts') ?? '[]')
+    localStorage.setItem('telegram_accounts', JSON.stringify([...saved, account]))
     localStorage.setItem('telegram_active_account', account.id)
     localStorage.setItem(
       'telegram_api_credentials',
@@ -136,6 +137,19 @@ test.describe('Account Info', () => {
       documentWidth: document.documentElement.scrollWidth,
     }))
     expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth)
+  })
+
+  test('leaves a user-only tool when switching to a bot', async ({ page }) => {
+    await storeAccount(page, 'bot')
+    await storeAccount(page, 'user')
+    await injectAccountMock(page)
+    await page.goto('/backups')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Backups')
+    await page.getByTestId('account-menu-trigger').click()
+    await page.getByRole('button', { name: /Tool Bot/ }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByTestId('account-menu-trigger')).toHaveAccessibleName('Tool Bot')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
   test('shows current Bot API capabilities', async ({ page }) => {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import ChatIcon from '@/components/telegram/ChatIcon.vue'
 import type { ChatExport } from '@/types'
 
 const props = defineProps<{
@@ -43,21 +44,6 @@ function formatDateRange(range: { from: Date; to: Date }): string {
   })
 
   return `${formatter.format(range.from)} - ${formatter.format(range.to)}`
-}
-
-function getChatIcon(type: ChatExport['chatType']): string {
-  switch (type) {
-    case 'channel':
-      return '📢'
-    case 'supergroup':
-      return '👥'
-    case 'group':
-      return '💬'
-    case 'user':
-      return '👤'
-    default:
-      return '💬'
-  }
 }
 
 function handleDelete(exportId: string) {
@@ -115,33 +101,29 @@ function handleDelete(exportId: string) {
         :key="chatExport.id"
         class="p-3 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm"
       >
-        <div class="flex items-start gap-3">
+        <div class="flex flex-wrap items-start gap-3">
           <button
-            class="flex flex-1 items-start gap-3 text-left disabled:opacity-70"
+            class="flex min-w-0 flex-1 items-start gap-3 text-start disabled:opacity-70"
             :class="selectedExportId === chatExport.id ? 'text-blue-700 dark:text-blue-300' : ''"
             :disabled="isEvicted(chatExport.id)"
             @click="emit('select', chatExport)"
           >
-            <div
-              class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-lg text-lg flex-shrink-0"
-            >
-              {{ getChatIcon(chatExport.chatType) }}
-            </div>
+            <ChatIcon :type="chatExport.chatType" compact />
 
             <div class="min-w-0 flex-1">
-              <div class="font-medium text-sm text-gray-900 dark:text-white break-words">
-                {{ chatExport.chatTitle }}
+              <div class="font-medium text-sm text-gray-900 dark:text-white wrap-anywhere">
+                <bdi>{{ chatExport.chatTitle }}</bdi>
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 break-words">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 wrap-anywhere">
                 <span>{{ chatExport.messageCount.toLocaleString() }} {{ t('llmExport.messages') }}</span>
                 <span v-if="(chatExport.mediaCount ?? 0) > 0">
                   · {{ t('export.mediaFiles', { count: chatExport.mediaCount ?? 0 }) }}
                 </span>
               </div>
-              <div class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {{ formatDateRange(chatExport.dateRange) }}
               </div>
-              <div class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {{ t('llmExport.exported') }} {{ formatDate(chatExport.createdAt) }}
               </div>
               <div v-if="isEvicted(chatExport.id)" class="mt-2 space-y-2">
@@ -176,7 +158,7 @@ function handleDelete(exportId: string) {
             </div>
           </button>
 
-          <div class="flex flex-wrap justify-end gap-2">
+          <div class="flex w-full flex-wrap gap-2 sm:w-auto">
             <button
               v-if="chatExport.ownershipState === 'legacy' && !isEvicted(chatExport.id)"
               class="px-3 py-1.5 rounded-md font-medium text-sm bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors duration-100"
@@ -211,26 +193,22 @@ function handleDelete(exportId: string) {
         :key="`quarantined-${chatExport.id}`"
         class="p-3 bg-white dark:bg-gray-900 rounded-lg border border-amber-200 dark:border-amber-900 shadow-sm"
       >
-        <div class="flex items-start gap-3">
-          <div
-            class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-lg text-lg flex-shrink-0"
-          >
-            {{ getChatIcon(chatExport.chatType) }}
-          </div>
+        <div class="flex flex-wrap items-start gap-3">
+          <ChatIcon :type="chatExport.chatType" compact />
 
           <div class="min-w-0 flex-1">
-            <div class="font-medium text-sm text-gray-900 dark:text-white break-words">
-              {{ chatExport.chatTitle }}
+            <div class="font-medium text-sm text-gray-900 dark:text-white wrap-anywhere">
+              <bdi>{{ chatExport.chatTitle }}</bdi>
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 break-words">
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 wrap-anywhere">
               <span>{{ chatExport.messageCount.toLocaleString() }} {{ t('llmExport.messages') }}</span>
             </div>
-            <div class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
               {{ t('llmExport.exported') }} {{ formatDate(chatExport.createdAt) }}
             </div>
           </div>
 
-          <div class="flex flex-wrap justify-end gap-2">
+          <div class="flex w-full flex-wrap gap-2 sm:w-auto">
             <button
               v-if="props.canReconcile"
               class="px-3 py-1.5 rounded-md font-medium text-sm bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors duration-100"
@@ -265,24 +243,20 @@ function handleDelete(exportId: string) {
         :key="`archived-${chatExport.id}`"
         class="p-3 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 shadow-sm"
       >
-        <div class="flex items-start gap-3">
-          <div
-            class="w-8 h-8 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-lg text-lg flex-shrink-0"
-          >
-            {{ getChatIcon(chatExport.chatType) }}
-          </div>
+        <div class="flex flex-wrap items-start gap-3">
+          <ChatIcon :type="chatExport.chatType" compact />
 
           <div class="min-w-0 flex-1">
-            <div class="font-medium text-sm text-gray-900 dark:text-white break-words">
-              {{ chatExport.chatTitle }}
+            <div class="font-medium text-sm text-gray-900 dark:text-white wrap-anywhere">
+              <bdi>{{ chatExport.chatTitle }}</bdi>
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 break-words">
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 wrap-anywhere">
               <span>{{ chatExport.messageCount.toLocaleString() }} {{ t('llmExport.messages') }}</span>
               <span v-if="(chatExport.mediaCount ?? 0) > 0">
                 · {{ t('export.mediaFiles', { count: chatExport.mediaCount ?? 0 }) }}
               </span>
             </div>
-            <div class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
               {{ t('llmExport.exported') }} {{ formatDate(chatExport.createdAt) }}
             </div>
             <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">

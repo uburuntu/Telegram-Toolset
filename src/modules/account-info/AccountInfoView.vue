@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import { useAccountProfilePhotos } from '@/composables'
 import { type BotApiUser, getBotInfo } from '@/services/telegram/bot-api'
 import type {
@@ -226,13 +227,8 @@ function sessionDevice(session: AccountSessionInfo): string {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8">
-    <header class="mb-6">
-      <h1 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
-        {{ t('accountInfo.title') }}
-      </h1>
-      <p class="text-sm text-gray-600 dark:text-gray-400">{{ t('accountInfo.subtitle') }}</p>
-    </header>
+  <div class="mx-auto max-w-3xl px-4 py-8">
+    <ToolHeader tool="account-info" :title="t('accountInfo.title')" :subtitle="t('accountInfo.subtitle')" />
 
     <div v-if="isLoading" class="py-12 text-center" role="status" aria-live="polite">
       <div
@@ -778,5 +774,5 @@ function sessionDevice(session: AccountSessionInfo): string {
         </dl>
       </section>
     </div>
-  </main>
+  </div>
 </template>

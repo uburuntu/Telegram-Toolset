@@ -4,8 +4,9 @@
 
 import type { RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw } from 'vue-router'
 import { createRouter, createWebHistory } from 'vue-router'
-import { modules } from '@/modules'
+import { getModuleRoutes } from '@/modules'
 import { useAccountsStore } from '@/stores'
+import type { ModuleAccountType } from '@/types'
 
 type AccountsStore = ReturnType<typeof useAccountsStore>
 type RouteAccessTarget = Pick<RouteLocationNormalized, 'fullPath' | 'meta'>
@@ -30,53 +31,24 @@ export function resolveAccountRouteAccess(
     return undefined
   }
 
-  const requiredAccountType = to.meta.accountType as 'user' | 'bot' | 'any' | undefined
+  const accountType = (to.meta.accountType as ModuleAccountType | undefined) ?? 'any'
+  if (accountsStore.isActiveAccountCompatible(accountType)) return undefined
 
-  // If no active account, redirect to home with a message
-  if (!accountsStore.activeAccount) {
-    return {
-      name: 'home',
-      query: {
-        redirect: to.fullPath,
-        needsAuth: 'true',
-        accountType: requiredAccountType || 'any',
-      },
-    }
+  const compatible = accountsStore.getCompatibleAccounts(accountType)[0]
+  if (compatible) {
+    accountsStore.setActiveAccount(compatible.id)
+    return undefined
   }
 
-  // Check account type compatibility
-  if (requiredAccountType && requiredAccountType !== 'any') {
-    if (accountsStore.activeAccount.type !== requiredAccountType) {
-      // Check if we have a compatible account
-      const compatibleAccounts = accountsStore.getCompatibleAccounts(requiredAccountType)
-      const firstCompatible = compatibleAccounts[0]
-      if (firstCompatible) {
-        // Auto-switch to first compatible account
-        accountsStore.setActiveAccount(firstCompatible.id)
-      } else {
-        // Redirect to home to add account
-        return {
-          name: 'home',
-          query: {
-            redirect: to.fullPath,
-            needsAuth: 'true',
-            accountType: requiredAccountType,
-          },
-        }
-      }
-    }
+  return {
+    name: 'home',
+    query: { redirect: to.fullPath, needsAuth: 'true', accountType },
   }
-
-  return undefined
 }
 
 // Lazy-loaded views
 const LandingView = () => import('@/views/LandingView.vue')
-const BackupsView = () => import('@/views/BackupsView.vue')
 const LocalDataView = () => import('@/views/LocalDataView.vue')
-
-// Build routes from modules
-const moduleRoutes: RouteRecordRaw[] = modules.map((m) => m.route)
 
 const routes: RouteRecordRaw[] = [
   {
@@ -84,12 +56,6 @@ const routes: RouteRecordRaw[] = [
     name: 'home',
     component: LandingView,
     meta: { requiresAuth: false },
-  },
-  {
-    path: '/backups',
-    name: 'backups',
-    component: BackupsView,
-    meta: { requiresAuth: true, accountType: 'user' },
   },
   {
     // Account-independent workspace: retained data can be inspected and cleaned up with no
@@ -100,11 +66,12 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: false },
   },
   // Module routes
-  ...moduleRoutes,
+  ...getModuleRoutes(),
 ]
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
   routes,
 })
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ToolHeader from '@/components/layout/ToolHeader.vue'
 import PersistenceNotice from '@/components/storage/PersistenceNotice.vue'
 import {
   deleteLocalRecord,
@@ -142,12 +143,7 @@ async function handleClearCredentials(): Promise<void> {
 
 <template>
   <div class="max-w-4xl mx-auto py-8 px-4">
-    <header class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ t('localData.title') }}</h1>
-      <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">
-        {{ t('localData.description') }}
-      </p>
-    </header>
+    <ToolHeader :title="t('localData.title')" :subtitle="t('localData.description')" />
 
     <PersistenceNotice />
 

@@ -109,6 +109,16 @@ describe('resolveAccountRouteAccess', () => {
     expect(accounts.activeAccountId).toBe('user-1')
   })
 
+  it('uses a saved compatible account when the persisted selection is missing', () => {
+    accounts.accounts = [createBotAccount(), createUserAccount()]
+    accounts.activeAccountId = null
+    const result = resolveAccountRouteAccess(
+      target({ requiresAuth: true, accountType: 'user' }, '/backups'), accounts,
+    )
+    expect(result).toBeUndefined()
+    expect(accounts.activeAccountId).toBe('user-1')
+  })
+
   it('redirects home when no compatible account exists for the required type', () => {
     accounts.accounts = [createBotAccount()]
     accounts.activeAccountId = 'bot-1'

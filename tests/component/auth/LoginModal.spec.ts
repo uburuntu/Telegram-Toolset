@@ -26,9 +26,10 @@ vi.mock('@/stores', () => ({
   useUiStore: () => mockUiStore,
 }))
 
+const push = vi.hoisted(() => vi.fn())
 vi.mock('vue-router', () => ({
   useRouter: () => ({
-    push: vi.fn(),
+    push,
   }),
 }))
 
@@ -183,13 +184,58 @@ describe('LoginModal', () => {
     expect(errorMessage.attributes('role')).toBe('alert')
   })
 
-  it('masks API hashes and bot tokens at the input boundary', async () => {
+  it('highlights and focuses only the invalid credential', async () => {
+    const wrapper = mount(LoginModal, {
+      attachTo: document.body,
+      props: { requiredType: 'user' },
+      global: { plugins: [i18n] },
+    })
+    const apiId = wrapper.get('#login-modal-api-id')
+    const apiHash = wrapper.get('#login-modal-api-hash')
+
+    await apiId.setValue('1234a')
+    await wrapper.get('form').trigger('submit.prevent')
+    expect(apiId.attributes('aria-invalid')).toBe('true')
+    expect(apiHash.attributes('aria-invalid')).toBeUndefined()
+
+    await apiId.setValue('123456')
+    await wrapper.get('form').trigger('submit.prevent')
+    expect(apiId.attributes('aria-invalid')).toBeUndefined()
+    expect(apiHash.attributes('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(apiHash.element)
+    wrapper.unmount()
+  })
+
+  it('announces the selected sign-in method and clears fields when switching', async () => {
+    const wrapper = mount(LoginModal, {
+      attachTo: document.body,
+      props: { requiredType: 'any' },
+      global: { plugins: [i18n] },
+    })
+    const selectUser = wrapper.get('[data-testid="tab-user"]')
+    const selectBot = wrapper.get('[data-testid="tab-bot"]')
+    expect(selectUser.attributes('aria-pressed')).toBe('true')
+
+    await wrapper.get('#login-modal-api-hash').setValue('test-hash')
+    await selectBot.trigger('click')
+    expect(selectBot.attributes('aria-pressed')).toBe('true')
+    expect(selectUser.attributes('aria-pressed')).toBe('false')
+    expect(document.activeElement).toBe(wrapper.get('#login-modal-bot-token').element)
+
+    await selectUser.trigger('click')
+    expect((wrapper.get('#login-modal-api-hash').element as HTMLInputElement).value).toBe('')
+    expect(document.activeElement).toBe(wrapper.get('#login-modal-api-id').element)
+    wrapper.unmount()
+  })
+
+  it('masks API credentials and bot tokens at the input boundary', async () => {
     const userWrapper = mount(LoginModal, {
       props: { requiredType: 'user' },
       global: {
         plugins: [i18n],
       },
     })
+    expect(userWrapper.get('#login-modal-api-id').attributes('type')).toBe('password')
     expect(userWrapper.get('#login-modal-api-hash').attributes('type')).toBe('password')
 
     const botWrapper = mount(LoginModal, {
@@ -218,6 +264,40 @@ describe('LoginModal', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
     expect(service.abortCurrentUserAuth).toHaveBeenCalledTimes(1)
     expect(mockUiStore.closeModal).not.toHaveBeenCalled()
+
+    wrapper.unmount()
+    expect(service.abortCurrentUserAuth).toHaveBeenCalledTimes(1)
+  })
+
+  it('prevents duplicate Send Code actions until Telegram asks for the code', async () => {
+    let requestCode: (() => void) | undefined
+    vi.mocked(telegramService.startUserAuth).mockImplementationOnce((_phone, options) => {
+      requestCode = options?.onCodeNeeded
+      return new Promise(() => {})
+    })
+    const wrapper = mount(LoginModal, {
+      props: { requiredType: 'user' },
+      global: { plugins: [i18n] },
+    })
+
+    await wrapper.get('#login-modal-api-id').setValue('123456')
+    await wrapper.get('#login-modal-api-hash').setValue('0123456789abcdef')
+    await wrapper.get('form').trigger('submit.prevent')
+    await wrapper.get('#login-modal-phone').setValue('+10005550')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(wrapper.get('form').attributes('aria-busy')).toBe('true')
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(telegramService.startUserAuth).toHaveBeenCalledTimes(1)
+
+    requestCode?.()
+    await flushPromises()
+    expect(wrapper.get('form').attributes('aria-busy')).toBe('false')
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
+    wrapper.unmount()
   })
 
   it('enters the code step without showing a stuck verifying state', async () => {
@@ -675,7 +755,9 @@ describe('LoginModal', () => {
     await wrapper.get('form').trigger('submit.prevent')
     await flushPromises()
 
-    await wrapper.get('input[type="text"]').setValue('12345')
+    const codeField = wrapper.get('#login-modal-code')
+    expect(codeField.attributes('type')).toBe('password')
+    await codeField.setValue('12345')
     await wrapper.get('form').trigger('submit.prevent')
     await flushPromises()
 
@@ -859,6 +941,7 @@ describe('LoginModal', () => {
   })
 
   it('stamps the bot principal when adding a bot account', async () => {
+    vi.useFakeTimers()
     mockAccountsStore.accounts = []
     vi.mocked(mockAccountsStore.findBotByTelegramId).mockReturnValue(null as never)
     vi.mocked(mockAccountsStore.addAccount).mockResolvedValue({ id: 'bot-1' } as never)
@@ -874,7 +957,7 @@ describe('LoginModal', () => {
     } as never)
 
     const wrapper = mount(LoginModal, {
-      props: { requiredType: 'bot' },
+      props: { requiredType: 'bot', targetRoute: '/account-info' },
       global: { plugins: [i18n] },
     })
 
@@ -890,6 +973,12 @@ describe('LoginModal', () => {
         principal: { kind: 'bot', telegramUserId: '777' },
       }),
     )
+
+    // A manual dismissal of the success state must not drop or repeat the redirect.
+    await wrapper.get('button[aria-label="Close"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(push).toHaveBeenCalledExactlyOnceWith('/account-info')
+    wrapper.unmount()
   })
 
   it('commits candidate credentials only after Telegram accepts a new-account login', async () => {

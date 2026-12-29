@@ -28,6 +28,11 @@ async function mockSubscriptions(page: Page) {
       canExport: false,
     }))
     const left: string[] = []
+    // On a cold deep link, the coordinator and route can mount together.
+    // Match the client's synchronous barrier so the route observes activation.
+    let ready: Promise<void> | undefined
+    let release: (() => void) | undefined
+    let generation = 0
     Object.assign(window, {
       __MOCK_TELEGRAM__: true,
       __left: left,
@@ -36,9 +41,18 @@ async function mockSubscriptions(page: Page) {
         user: { id: 100n, firstName: 'Reader' },
         connectionState: 'connected',
         onFloodWait: () => () => {},
-        beginActiveAccountTransition: () => 0,
-        completeActiveAccountTransition: () => {},
-        waitForActiveAccountInit: async () => {},
+        beginActiveAccountTransition: () => {
+          ready ??= new Promise<void>((resolve) => { release = resolve })
+          return ++generation
+        },
+        completeActiveAccountTransition: (token: number) => {
+          if (generation !== token) return
+          release?.()
+          ready = undefined
+        },
+        waitForActiveAccountInit: async () => {
+          while (ready) await ready
+        },
         useUserAccountSession: async () => true,
         disconnect: async () => {},
         getSubscribedChannels: async () => channels.filter((item) => !left.includes(String(item.id))),
@@ -59,7 +73,7 @@ function leftChannels(page: Page) {
 test('only leaves reviewed channels and refreshes subscriptions', async ({ page }) => {
   await mockSubscriptions(page)
   await page.goto('/')
-  await page.getByRole('button', { name: /Channel Subscriptions/ }).click()
+  await page.getByRole('button', { name: 'Channel Subscriptions', exact: true }).click()
   await expect(page.getByText('Daily digest')).toBeVisible()
   await page.getByRole('searchbox', { name: 'Search subscribed channels' }).fill('Weekly')
   await page.getByLabel('Select visible (2)').check()

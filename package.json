@@ -30,6 +30,7 @@
     "check:i18n": "node scripts/check-i18n.js"
   },
   "dependencies": {
+    "@lucide/vue": "1.96.0",
     "@mtcute/html-parser": "0.32.9",
     "@mtcute/web": "0.32.9",
     "idb": "8.0.4",
