@@ -14,9 +14,7 @@ const dbMock = vi.hoisted(() => ({
 }))
 
 vi.mock('@/services/storage/backup-manager', () => ({ backupManager: backupManagerMock }))
-vi.mock('@/services/llm-export/chat-history-service', () => ({
-  chatHistoryService: chatHistoryMock,
-}))
+vi.mock('@/services/llm-export/store', () => chatHistoryMock)
 vi.mock('@/services/storage/indexed-db', () => dbMock)
 
 import { getLocalDataInventory, purgeRetainedLocalData } from '@/services/storage/local-data-service'

@@ -12,7 +12,6 @@ import type {
   SavedAccount,
 } from '@/types'
 import { safeJsonStringify, stripRawMessage } from '@/utils/message-serialization'
-import { zipGenerator } from '../export/zip-generator'
 import { listEvictedBackupIds } from './content-health'
 import * as db from './indexed-db'
 import {
@@ -276,6 +275,7 @@ class BackupManager {
       throw new Error('Backup not found')
     }
 
+    const { zipGenerator } = await import('../export/zip-generator')
     await zipGenerator.generateAndDownload(backup)
   }
 

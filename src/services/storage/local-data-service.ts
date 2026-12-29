@@ -7,7 +7,7 @@
  * the reason each record is in its current state. Content access still requires ownership via the
  * per-record repository boundaries.
  */
-import { chatHistoryService } from '@/services/llm-export/chat-history-service'
+import { deleteChatExport, listChatExports } from '@/services/llm-export/store'
 import { backupManager } from '@/services/storage/backup-manager'
 import type {
   OwnershipVerification,
@@ -83,10 +83,7 @@ function toRecord(
 }
 
 export async function getLocalDataInventory(): Promise<LocalDataInventory> {
-  const [backups, chatExports] = await Promise.all([
-    backupManager.listBackups(),
-    chatHistoryService.listChatExports(),
-  ])
+  const [backups, chatExports] = await Promise.all([backupManager.listBackups(), listChatExports()])
 
   const records: LocalDataRecord[] = []
 
@@ -125,7 +122,7 @@ export async function deleteLocalRecord(
   if (record.kind === 'backup') {
     await backupManager.deleteBackup(record.id, null)
   } else {
-    await chatHistoryService.deleteChatExport(record.id, null)
+    await deleteChatExport(record.id, null)
   }
 }
 
